@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zoryn</title>
+<meta name="description" content="Zoryn: small things, built on a phone with zero budget. Project 1: your own page at zoryn.fun/you.">
+<meta name="theme-color" content="#2638ff">
+<meta property="og:title" content="Zoryn">
+<meta property="og:description" content="Small things, built on a phone with zero budget.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232638ff'/><text x='32' y='47' font-size='42' font-weight='800' font-family='Arial Black,Arial,sans-serif' text-anchor='middle' fill='%23ffcf3a'>z</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  /* default theme: cobalt */
+  --bg:#2638ff;--fg:#f6f4ee;--muted:rgba(246,244,238,.76);--card:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.32);--accent:#ffcf3a;--accent-ink:#0c1233;--field:rgba(255,255,255,.12);--danger:#ffc2b8;
+  margin:0;min-height:100dvh;font-family:var(--body);font-size:17px;line-height:1.5;
+  background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;
+}
+body[data-theme=paper]{--bg:#f6f4ee;--fg:#0c1233;--muted:#555b7a;--card:#ffffff;--line:rgba(12,18,51,.18);--accent:#2638ff;--accent-ink:#ffffff;--field:#ffffff;--danger:#b3261e}
+body[data-theme=ember]{--bg:#1c0d0a;--fg:#ffe9dc;--muted:#d1a591;--card:rgba(255,122,61,.1);--line:rgba(255,122,61,.34);--accent:#ff7a3d;--accent-ink:#1c0d0a;--field:rgba(255,122,61,.1);--danger:#ffb4a8}
+body[data-theme=moss]{--bg:#dfe8cf;--fg:#14240f;--muted:#4b6040;--card:#f3f8ea;--line:rgba(20,36,15,.2);--accent:#14240f;--accent-ink:#dfe8cf;--field:#f3f8ea;--danger:#a3261c}
+h1,h2,p,ul{margin:0}
+a{color:inherit}
+button,input,textarea{font:inherit}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 20px 64px}
+.narrow{max-width:540px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0 26px}
+.domain{font-family:var(--display);font-weight:600;font-size:15px;text-decoration:none;letter-spacing:-.01em}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:13px 22px;border-radius:999px;border:2px solid transparent;font-weight:700;font-size:16px;line-height:1;text-decoration:none;cursor:pointer;background:transparent;color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:var(--line)}
+.btn.small{min-height:42px;padding:10px 16px;font-size:15px}
+.btn:disabled{opacity:.55;cursor:default}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.linkbtn{background:none;border:0;padding:8px 0;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+.h1{font:800 clamp(30px,8vw,44px)/1.05 var(--display);letter-spacing:-.035em}
+.h2{font:600 19px/1.2 var(--display);letter-spacing:-.01em}
+.sub{color:var(--muted);margin-top:10px;max-width:46ch}
+.help{font-weight:500;color:var(--muted);font-size:14px}
+.msg{min-height:1.5em;font-weight:500}
+.msg.err{color:var(--danger);font-weight:700}
+
+/* landing */
+.wordmark{font:800 clamp(60px,19vw,280px)/.9 var(--display);letter-spacing:-.05em;margin:6px 0 16px;word-break:keep-all}
+.tagline{font-size:clamp(20px,3vw,28px);line-height:1.25;max-width:26ch;font-weight:500}
+.projects{display:grid;gap:16px;margin-top:44px}
+.project{border-radius:30px;padding:26px}
+.project .kicker{font-weight:700;font-size:15px;opacity:.72}
+.project h2{font:800 clamp(28px,6vw,40px)/1.05 var(--display);letter-spacing:-.035em;margin-top:6px}
+.project.live{background:#f6f4ee;color:#0c1233;display:grid;gap:26px}
+.project.live p{max-width:38ch;margin-top:12px}
+.project.soon{border:2px dashed var(--line);min-height:190px;display:flex;flex-direction:column;justify-content:space-between;color:var(--muted)}
+.project.soon h2{color:var(--fg)}
+.claim{display:flex;align-items:center;background:#fff;border:2px solid #0c1233;border-radius:999px;padding:5px 5px 5px 16px;margin-top:20px}
+.claim span{font-weight:700;white-space:nowrap}
+.claim input{flex:1;min-width:0;border:0;background:transparent;color:#0c1233;padding:10px 6px;font-weight:700;border-radius:0}
+.claim input::placeholder{color:#8a8fa8;font-weight:500}
+.claim .btn{min-height:44px;padding:12px 18px;background:#0c1233;color:#ffcf3a}
+.claim:focus-within{outline:3px solid #2638ff;outline-offset:3px}
+.claim input:focus-visible{outline:0}
+.mock{background:#2638ff;color:#f6f4ee;border-radius:24px;padding:20px;display:grid;gap:14px;align-content:start}
+.mock-url{font-weight:700;font-size:14px;opacity:.82}
+.mock-head{display:flex;align-items:center;gap:12px}
+.mock-head b{display:block;font:800 17px/1.1 var(--display);letter-spacing:-.02em}
+.mock-head small{opacity:.8}
+.mock .avatar{width:48px;height:48px;font-size:20px}
+.mock p{font-size:15px;line-height:1.4}
+.mock-links{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.mock-links li{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.32);border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px;animation:rise .55s both}
+.mock-links li:nth-child(2){animation-delay:.14s}
+.mock-links li:nth-child(3){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.mock-links li{animation:none}}
+.foot{margin-top:56px;color:var(--muted);font-size:15px}
+@media (min-width:860px){
+  .projects{grid-template-columns:1fr 1fr;margin-top:56px}
+  .project.live{grid-column:1/-1;grid-template-columns:1.1fr .9fr;gap:48px;padding:44px;align-items:center}
+  .project.soon{min-height:230px}
+}
+
+/* profile + avatar */
+.avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:none;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:800 34px/1 var(--display)}
+.avatar.sm{width:68px;height:68px;font-size:26px}
+.p-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:20px}
+.p-head{display:flex;gap:16px;align-items:center;margin:8px 0 30px}
+.p-name{font:800 clamp(26px,7.4vw,36px)/1.05 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
+.p-handle{color:var(--muted);margin-top:6px;font-weight:500}
+.p-section{margin-top:30px}
+.p-bio{margin-top:12px;font-size:18px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;max-width:60ch}
+.linklist{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}
+.linklist a{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:62px;padding:16px 20px;background:var(--card);border:2px solid var(--line);border-radius:20px;text-decoration:none;font-weight:700;font-size:18px;transition:border-color .15s}
+.linklist a:hover{border-color:var(--accent)}
+.linklist a span{overflow-wrap:anywhere}
+.linklist small{color:var(--muted);font-weight:500;font-size:14px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.p-foot{margin-top:52px;color:var(--muted);font-size:15px}
+.p-foot a{color:var(--fg);font-weight:700}
+
+/* forms */
+.stack{display:grid;gap:20px}
+label{display:grid;gap:8px;font-weight:700;font-size:15px}
+input,textarea{width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--field);color:var(--fg);font-size:16px;font-weight:500}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+::placeholder{color:var(--muted)}
+.prefix{display:flex;align-items:center;padding-left:16px;background:var(--field);border:2px solid var(--line);border-radius:14px}
+.prefix span{color:var(--muted);font-weight:700;white-space:nowrap}
+.prefix input{border:0;background:transparent;padding-left:2px}
+.prefix:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.prefix input:focus-visible{outline:0}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:700;font-size:15px;padding:0;margin-bottom:12px}
+.themes{display:flex;gap:16px;flex-wrap:wrap}
+.chip{position:relative;display:grid;justify-items:center;gap:8px;font-weight:500;font-size:14px;cursor:pointer}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:.001;cursor:pointer}
+.sw{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+.chip input:checked+.sw{outline:3px solid var(--fg);outline-offset:3px}
+.chip input:focus-visible+.sw{outline:3px solid var(--accent);outline-offset:3px}
+.photo{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.photo-actions{display:flex;gap:10px;flex-wrap:wrap}
+.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.lrow{display:grid;gap:8px;padding:12px;background:var(--card);border:2px solid var(--line);border-radius:18px}
+.lctl{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.switch{margin-top:20px;color:var(--muted)}
+.switch a{color:var(--fg);font-weight:700}
+.center-note{margin-top:60px}
+</style>
+</head>
+<body data-theme="cobalt">
+<div id="app"></div>
+<noscript><main class="wrap narrow"><h1 class="h1">Zoryn</h1><p class="sub">This site needs JavaScript. Turn it on and reload.</p></main></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- setup ---------- */
+const cfg = window.ZORYN_CONFIG || {};
+const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+if (!sb) console.warn('Zoryn: Supabase is not configured yet. Fill in config.js.');
+
+const app = document.getElementById('app');
+const THEMES = [
+  { id: 'cobalt', name: 'Cobalt', a: '#2638ff', b: '#ffcf3a' },
+  { id: 'paper',  name: 'Paper',  a: '#f6f4ee', b: '#2638ff' },
+  { id: 'ember',  name: 'Ember',  a: '#1c0d0a', b: '#ff7a3d' },
+  { id: 'moss',   name: 'Moss',   a: '#dfe8cf', b: '#14240f' }
+];
+const THEME_IDS = THEMES.map(t => t.id);
+const RESERVED = new Set(['login','signup','edit','admin','api','app','about','help','support','settings','dashboard','privacy','terms','zoryn','www','mail','static','assets','index','home','explore','contact','blog','status','root','null','undefined']);
+const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+const MAX_LINKS = 20;
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show = html => { app.innerHTML = html; window.scrollTo(0, 0); };
+const setTheme = t => { document.body.dataset.theme = THEME_IDS.includes(t) ? t : 'cobalt'; };
+const cleanName = v => String(v || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+const getClaim = () => { try { return sessionStorage.getItem('zoryn_claim') || ''; } catch (e) { return ''; } };
+const setClaim = v => { try { sessionStorage.setItem('zoryn_claim', v); } catch (e) {} };
+const initial = s => (Array.from(String(s || '').trim())[0] || 'z').toUpperCase();
+
+function safeUrl(raw) {
+  try {
+    const x = new URL(String(raw || '').trim());
+    return ['http:', 'https:', 'mailto:'].includes(x.protocol) ? x.href : null;
+  } catch (e) { return null; }
+}
+function normalizeUrl(raw) {
+  const u = String(raw || '').trim();
+  if (!u) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return u;
+  if (/^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(u)) return 'mailto:' + u;
+  return 'https://' + u.replace(/^\/+/, '');
+}
+function hostOf(u) {
+  try { const x = new URL(u); return x.protocol === 'mailto:' ? 'email' : x.hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+}
+function avatarHtml(url, name, extra) {
+  const u = safeUrl(url);
+  const ok = u && /^https?:/.test(u);
+  const i = initial(name);
+  return ok
+    ? `<img class="avatar ${extra || ''}" src="${esc(u)}" alt="" data-i="${esc(i)}">`
+    : `<span class="avatar ${extra || ''}" aria-hidden="true">${esc(i)}</span>`;
+}
+function fixAvatars(root) {
+  root.querySelectorAll('img.avatar').forEach(img => {
+    img.addEventListener('error', () => {
+      const s = document.createElement('span');
+      s.className = img.className; s.textContent = img.dataset.i || 'Z';
+      img.replaceWith(s);
+    }, { once: true });
+  });
+}
+async function squareJpeg(file, size = 320) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(bmp.width, bmp.height);
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, size, size);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', 0.86));
+}
+
+/* ---------- router ---------- */
+const run = () => Promise.resolve(route()).catch(err => { console.error(err); show(errorHtml('Something went wrong. Refresh the page.')); });
+const go = to => { history.pushState({}, '', to); run(); };
+const redirect = to => { history.replaceState({}, '', to); run(); };
+
+function route() {
+  const raw = location.pathname.replace(/^\/+|\/+$/g, '');
+  let p; try { p = decodeURIComponent(raw).toLowerCase(); } catch (e) { p = raw.toLowerCase(); }
+  if (p === '' || p === 'index.html' || p === '404.html') return landingView();
+  if (p === 'login') return loginView();
+  if (p === 'edit') return editView();
+  if (USERNAME_RE.test(p)) return profileView(p);
+  return notFoundView();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-link]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  go(a.getAttribute('href'));
+});
+window.addEventListener('popstate', run);
+
+/* ---------- small views ---------- */
+const loadingHtml = () => `<main class="wrap narrow"><p class="sub">Loading…</p></main>`;
+const errorHtml = m => `<main class="wrap narrow"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a></header><h1 class="h1">Hmm.</h1><p class="sub">${esc(m)}</p></main>`;
+function unavailableView() {
+  setTheme('cobalt'); document.title = 'Zoryn';
+  show(`<main class="wrap narrow"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a></header>
+    <h1 class="h1">Pages are warming up.</h1><p class="sub">Accounts aren't switched on yet. Check back soon.</p></main>`);
+}
+function notFoundView() {
+  setTheme('cobalt'); document.title = 'Not found · Zoryn';
+  show(`<main class="wrap narrow"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a></header>
+    <h1 class="h1">Nothing here.</h1><p class="sub">That address doesn't lead anywhere.</p>
+    <p class="center-note"><a class="btn primary" href="/" data-link>Go to Zoryn</a></p></main>`);
+}
+
+/* ---------- landing ---------- */
+function landingView() {
+  setTheme('cobalt'); document.title = 'Zoryn';
+  show(`
+  <main class="wrap">
+    <header class="top">
+      <a class="domain" href="/" data-link>zoryn.fun</a>
+      <a class="btn ghost small" id="navBtn" href="/login?mode=login" data-link>Log in</a>
+    </header>
+    <section>
+      <h1 class="wordmark">zoryn</h1>
+      <p class="tagline">Small things, built on a phone with zero budget.</p>
+    </section>
+    <section class="projects" aria-label="Projects">
+      <div class="project live">
+        <div>
+          <div class="kicker">Project 1</div>
+          <h2>Your page</h2>
+          <p>One link for your about, your links and everything you make. Pick a name and it's yours.</p>
+          <form class="claim" id="claim" autocomplete="off">
+            <span>zoryn.fun/</span>
+            <input id="claimName" placeholder="yourname" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="Pick your name">
+            <button class="btn" type="submit">Claim</button>
+          </form>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-url">zoryn.fun/maya</div>
+          <div class="mock-head"><span class="avatar">M</span><div><b>Maya Rao</b><small>@maya</small></div></div>
+          <p>Illustrator in Pune. Weekend ceramics.</p>
+          <ul class="mock-links"><li>Shop prints</li><li>Instagram</li><li>Monthly newsletter</li></ul>
+        </div>
+      </div>
+      <div class="project soon"><div class="kicker">Project 2</div><h2>Coming soon</h2></div>
+      <div class="project soon"><div class="kicker">Project 3</div><h2>Coming soon</h2></div>
+    </section>
+    <p class="foot">Made by one person and one phone.</p>
+  </main>`);
+
+  $('#claim').addEventListener('submit', e => {
+    e.preventDefault();
+    setClaim(cleanName($('#claimName').value));
+    go('/login');
+  });
+  if (sb) {
+    sb.auth.getSession().then(({ data }) => {
+      const b = $('#navBtn');
+      if (data && data.session && b) { b.textContent = 'Your page'; b.setAttribute('href', '/edit'); }
+    }).catch(() => {});
+  }
+}
+
+/* ---------- login / sign up ---------- */
+async function loginView() {
+  if (!sb) return unavailableView();
+  setTheme('paper');
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) return redirect('/edit');
+  let mode = new URLSearchParams(location.search).get('mode') === 'login' ? 'login' : 'signup';
+
+  const draw = () => {
+    const claim = getClaim();
+    const signup = mode === 'signup';
+    document.title = (signup ? 'Make your page' : 'Log in') + ' · Zoryn';
+    show(`
+    <main class="wrap narrow">
+      <header class="top"><a class="domain" href="/" data-link>zoryn.fun</a></header>
+      <h1 class="h1">${signup ? 'Make your page' : 'Welcome back'}</h1>
+      <p class="sub">${signup && claim ? `Reserving <b>zoryn.fun/${esc(claim)}</b>. Create an account to keep it.` : (signup ? 'Create an account to claim your zoryn.fun address.' : 'Log in to edit your page.')}</p>
+      <form id="auth" class="stack" style="margin-top:28px" novalidate>
+        <label>Email<input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" required></label>
+        <label>Password<input id="pw" type="password" minlength="8" autocomplete="${signup ? 'new-password' : 'current-password'}" required>
+          ${signup ? '<small class="help">At least 8 characters.</small>' : ''}</label>
+        <button class="btn primary" id="go" type="submit">${signup ? 'Create account' : 'Log in'}</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="switch">${signup ? 'Already have a page? <a href="#" id="sw">Log in</a>' : 'New here? <a href="#" id="sw">Make your page</a>'}</p>
+    </main>`);
+    $('#sw').addEventListener('click', e => { e.preventDefault(); mode = signup ? 'login' : 'signup'; draw(); });
+    $('#auth').addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = $('#email').value.trim(), password = $('#pw').value;
+      const msg = $('#msg'), btn = $('#go');
+      msg.className = 'msg';
+      if (!email || password.length < 8) { msg.className = 'msg err'; msg.textContent = 'Enter your email and a password of at least 8 characters.'; return; }
+      btn.disabled = true; msg.textContent = 'One moment…';
+      const res = signup ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+      if (res.error) { msg.className = 'msg err'; msg.textContent = res.error.message; btn.disabled = false; return; }
+      if (res.data && res.data.session) return redirect('/edit');
+      msg.textContent = 'Check your email to confirm your account, then log in.';
+      btn.disabled = false;
+    });
+  };
+  draw();
+}
+
+/* ---------- public profile ---------- */
+async function profileView(name) {
+  if (!sb) return unavailableView();
+  setTheme('cobalt'); show(loadingHtml());
+  const { data: d, error } = await sb.from('profiles')
+    .select('username,display_name,bio,avatar_url,theme,links').eq('username', name).maybeSingle();
+  if (error) return show(errorHtml('We could not load this page. Try again in a moment.'));
+  if (!d) return unclaimedView(name);
+
+  setTheme(d.theme);
+  const title = d.display_name || d.username;
+  document.title = `${title} (@${d.username}) · Zoryn`;
+  const items = (Array.isArray(d.links) ? d.links : []).map(l => {
+    const u = safeUrl(l && l.url);
+    return u ? { t: String(l.title || '').slice(0, 40) || hostOf(u), u } : null;
+  }).filter(Boolean).slice(0, MAX_LINKS);
+
+  show(`
+  <main class="wrap narrow">
+    <div class="p-top">
+      <a class="domain" href="/" data-link>zoryn.fun</a>
+      <button class="btn ghost small" id="share" type="button">Share</button>
+    </div>
+    <header class="p-head">
+      ${avatarHtml(d.avatar_url, title)}
+      <div><h1 class="p-name">${esc(title)}</h1><p class="p-handle">@${esc(d.username)}</p></div>
+    </header>
+    ${d.bio ? `<section class="p-section"><h2 class="h2">About</h2><p class="p-bio">${esc(d.bio)}</p></section>` : ''}
+    ${items.length ? `<section class="p-section"><h2 class="h2">Links</h2><ul class="linklist">
+      ${items.map(i => `<li><a href="${esc(i.u)}" ${i.u.startsWith('mailto:') ? '' : 'target="_blank"'} rel="noopener noreferrer nofollow ugc"><span>${esc(i.t)}</span><small>${esc(hostOf(i.u))}</small></a></li>`).join('')}
+    </ul></section>` : ''}
+    <p class="p-foot">Get your own page at <a href="/" data-link>zoryn.fun</a></p>
+  </main>`);
+  fixAvatars(app);
+  $('#share').addEventListener('click', async e => {
+    const url = location.origin + '/' + d.username;
+    try {
+      if (navigator.share) await navigator.share({ title, url });
+      else { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copied'; }
+    } catch (err) { /* dismissed */ }
+  });
+}
+function unclaimedView(name) {
+  setTheme('cobalt');
+  const reserved = RESERVED.has(name);
+  document.title = `zoryn.fun/${name}`;
+  show(`<main class="wrap narrow"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a></header>
+    <h1 class="h1">${reserved ? 'Not available.' : 'This name is free.'}</h1>
+    <p class="sub">${reserved ? `<b>zoryn.fun/${esc(name)}</b> is reserved.` : `Nobody has <b>zoryn.fun/${esc(name)}</b> yet. Claim it before someone else does.`}</p>
+    <p class="center-note">${reserved ? '<a class="btn primary" href="/" data-link>Go to Zoryn</a>' : '<button class="btn primary" id="claimIt" type="button">Claim it</button>'}</p></main>`);
+  const b = $('#claimIt');
+  if (b) b.addEventListener('click', () => { setClaim(name); go('/login'); });
+}
+
+/* ---------- editor ---------- */
+async function editView() {
+  if (!sb) return unavailableView();
+  setTheme('paper');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return redirect('/login?mode=login');
+  show(loadingHtml());
+  const uid = session.user.id;
+  const { data: prof, error } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
+  if (error) return show(errorHtml('We could not load your page. Refresh to try again.'));
+
+  let exists = !!prof;
+  const st = {
+    username: prof ? prof.username : getClaim(),
+    avatar_url: prof ? (prof.avatar_url || '') : '',
+    theme: prof && THEME_IDS.includes(prof.theme) ? prof.theme : 'cobalt',
+    links: prof && Array.isArray(prof.links) ? prof.links.map(l => ({ title: String(l.title || ''), url: String(l.url || '') })) : []
+  };
+  document.title = 'Your page · Zoryn';
+  show(`
+  <main class="wrap narrow">
+    <header class="top">
+      <a class="domain" href="/" data-link>zoryn.fun</a>
+      <button class="btn ghost small" id="logout" type="button">Log out</button>
+    </header>
+    <h1 class="h1">${exists ? 'Your page' : 'Make your page'}</h1>
+    <p class="sub">${exists ? 'Change anything and save. Visitors see it right away.' : 'Pick a name, say a little about you and add your links.'}</p>
+    <form id="f" class="stack" style="margin-top:28px" novalidate>
+      <label>Your address
+        <div class="prefix"><span>zoryn.fun/</span><input id="username" value="${esc(st.username)}" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+        <small class="help">3 to 20 letters, numbers or underscores.</small>
+      </label>
+      <label>Display name<input id="display_name" maxlength="50" autocomplete="off" value="${esc(prof ? prof.display_name : '')}"></label>
+      <label>About you<textarea id="bio" maxlength="500" placeholder="Who you are and what you make.">${esc(prof ? prof.bio : '')}</textarea></label>
+      <div>
+        <div class="help" style="margin-bottom:10px;color:var(--fg);font-weight:700;font-size:15px">Photo</div>
+        <div class="photo">
+          <div id="avatarPrev"></div>
+          <div class="photo-actions">
+            <label class="btn ghost small filebtn">Choose photo<input class="vh" id="photo" type="file" accept="image/*"></label>
+            <button class="btn ghost small" id="rmPhoto" type="button">Remove</button>
+          </div>
+        </div>
+      </div>
+      <fieldset>
+        <legend>Theme</legend>
+        <div class="themes">
+          ${THEMES.map(t => `<label class="chip"><input type="radio" name="theme" value="${t.id}" ${t.id === st.theme ? 'checked' : ''}><span class="sw" style="--a:${t.a};--b:${t.b}"></span>${t.name}</label>`).join('')}
+        </div>
+      </fieldset>
+      <section class="stack" style="gap:14px">
+        <h2 class="h2">Links</h2>
+        <div id="links" class="stack" style="gap:12px"></div>
+        <div><button class="btn ghost small" id="addLink" type="button">Add a link</button></div>
+      </section>
+      <button class="btn primary" id="save" type="submit">Save page</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      ${exists ? '<div><button class="linkbtn" id="del" type="button">Delete my page</button></div>' : ''}
+    </form>
+  </main>`);
+
+  const msgEl = $('#msg');
+  const say = (t, kind) => { msgEl.className = 'msg' + (kind ? ' ' + kind : ''); msgEl.textContent = t; };
+  const nameForAvatar = () => $('#display_name').value.trim() || $('#username').value || 'z';
+  const drawAvatar = () => { $('#avatarPrev').innerHTML = avatarHtml(st.avatar_url, nameForAvatar(), 'sm'); fixAvatars($('#avatarPrev')); };
+  drawAvatar();
+  $('#display_name').addEventListener('input', () => { if (!st.avatar_url) drawAvatar(); });
+
+  $('#username').addEventListener('input', e => {
+    const v = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (v !== e.target.value) e.target.value = v;
+    if (!st.avatar_url && !$('#display_name').value.trim()) drawAvatar();
+  });
+  document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => { st.theme = r.value; }));
+
+  /* links */
+  const linksBox = $('#links');
+  const rowHtml = (l, i) => `<div class="lrow" data-i="${i}">
+      <input data-k="title" placeholder="Title (for example, My shop)" maxlength="40" autocomplete="off" value="${esc(l.title)}" aria-label="Link title">
+      <input data-k="url" placeholder="Address (for example, myshop.com)" maxlength="300" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(l.url)}" aria-label="Link address">
+      <div class="lctl">
+        <button class="btn ghost small" type="button" data-act="up"${i === 0 ? ' disabled' : ''}>Move up</button>
+        <button class="btn ghost small" type="button" data-act="down"${i === st.links.length - 1 ? ' disabled' : ''}>Move down</button>
+        <button class="btn ghost small" type="button" data-act="del">Remove</button>
+      </div></div>`;
+  const drawLinks = () => {
+    linksBox.innerHTML = st.links.map(rowHtml).join('');
+    $('#addLink').disabled = st.links.length >= MAX_LINKS;
+  };
+  drawLinks();
+  linksBox.addEventListener('input', e => {
+    const row = e.target.closest('.lrow'); if (!row || !e.target.dataset.k) return;
+    st.links[+row.dataset.i][e.target.dataset.k] = e.target.value;
+  });
+  linksBox.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const i = +b.closest('.lrow').dataset.i, a = b.dataset.act, L = st.links;
+    if (a === 'del') L.splice(i, 1);
+    else if (a === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    else if (a === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    drawLinks();
+  });
+  $('#addLink').addEventListener('click', () => {
+    if (st.links.length >= MAX_LINKS) return;
+    st.links.push({ title: '', url: '' }); drawLinks();
+    const rows = linksBox.querySelectorAll('.lrow'); rows[rows.length - 1].querySelector('input').focus();
+  });
+
+  /* photo */
+  $('#photo').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    say('Uploading photo…');
+    try {
+      const blob = await squareJpeg(file);
+      const path = `${uid}/avatar.jpg`;
+      const { error: upErr } = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
+      if (upErr) throw upErr;
+      const { data } = sb.storage.from('avatars').getPublicUrl(path);
+      st.avatar_url = `${data.publicUrl}?v=${Date.now()}`;
+      drawAvatar(); say('Photo ready. Save your page to keep it.');
+    } catch (err) {
+      console.error(err); say('That photo did not upload. Try a JPG or PNG.', 'err');
+    }
+    e.target.value = '';
+  });
+  $('#rmPhoto').addEventListener('click', () => { st.avatar_url = ''; drawAvatar(); say('Photo removed. Save your page to keep the change.'); });
+
+  /* save */
+  $('#f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const username = cleanName($('#username').value);
+    if (!USERNAME_RE.test(username)) return say('Your address needs 3 to 20 letters, numbers or underscores.', 'err');
+    if (RESERVED.has(username)) return say('That address is reserved. Pick another.', 'err');
+    const links = st.links.map(l => {
+      const u = safeUrl(normalizeUrl(l.url));
+      return u ? { title: l.title.trim().slice(0, 40) || hostOf(u), url: u } : null;
+    }).filter(Boolean).slice(0, MAX_LINKS);
+    const row = {
+      id: uid, username,
+      display_name: $('#display_name').value.trim().slice(0, 50),
+      bio: $('#bio').value.trim().slice(0, 500),
+      avatar_url: st.avatar_url || '',
+      theme: st.theme, links
+    };
+    const btn = $('#save'); btn.disabled = true; say('Saving…');
+    const { error: saveErr } = await sb.from('profiles').upsert(row, { onConflict: 'id' });
+    btn.disabled = false;
+    if (saveErr) {
+      console.error(saveErr);
+      return say(saveErr.code === '23505' ? 'Someone already has that address. Try another.'
+        : saveErr.code === '23514' ? 'That address or one of your fields is not allowed. Check it and try again.'
+        : 'Could not save. Check your connection and try again.', 'err');
+    }
+    exists = true; st.username = username; st.links = links; drawLinks();
+    $('#username').value = username;
+    msgEl.className = 'msg';
+    msgEl.innerHTML = `Saved. <a href="/${esc(username)}" data-link><b>View zoryn.fun/${esc(username)}</b></a>`;
+  });
+
+  $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); redirect('/'); });
+  const del = $('#del');
+  if (del) del.addEventListener('click', async () => {
+    if (!confirm(`Delete your page? zoryn.fun/${st.username} will be free for anyone to claim.`)) return;
+    const { error: delErr } = await sb.from('profiles').delete().eq('id', uid);
+    if (delErr) return say('Could not delete your page. Try again.', 'err');
+    redirect('/');
+  });
+}
+
+run();
+})();
+</script>
+</body>
+</html>
