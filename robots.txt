@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /edit
+Disallow: /login
+Disallow: /reset
+
+Sitemap: https://zoryn.fun/sitemap.xml

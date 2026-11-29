@@ -1,0 +1,13 @@
+# Zoryn
+
+> Zoryn (zoryn.fun) is a link-in-bio website founded by Sharik. People claim a page at zoryn.fun/username, add a bio and links, and share it anywhere.
+
+## About
+- Founder: Sharik
+- Website: https://zoryn.fun/
+- Project 1: "Your page", a personal link page with a public view counter and likes.
+- More projects are coming.
+
+## Pages
+- https://zoryn.fun/ : home, search a name, claim your page
+- https://zoryn.fun/username : a public page (any claimed name)
