@@ -693,7 +693,7 @@ function legalView(kind) {
 }
 const adModal = () => new Promise(res => {
   const o = document.createElement('div'); o.className = 'modal'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Advertisement');
-  o.innerHTML = '<div class="modal-box"><p class="help" style="color:#0c1233">Coming soon...</p><div class="adbox">Your ad will appear here</div><p><b id="adT">30</b> seconds left</p><div class="livebtns" style="justify-content:center"><button class="btn primary small" id="adGo" type="button" disabled>Please wait</button><button class="btn ghost small" id="adX" type="button">Cancel</button></div></div>';
+  o.innerHTML = '<div class="modal-box"><p class="help" style="color:#0c1233">Coming soon...</p><div class="adbox">Ads are currently not available</div><p><b id="adT">30</b> seconds left</p><div class="livebtns" style="justify-content:center"><button class="btn primary small" id="adGo" type="button" disabled>Please wait</button><button class="btn ghost small" id="adX" type="button">Cancel</button></div></div>';
   document.body.appendChild(o);
   let t = 30; const done = v => { clearInterval(iv); o.remove(); res(v); };
   const iv = setInterval(() => { t--; o.querySelector('#adT').textContent = t; if (t <= 0) { clearInterval(iv); const g = o.querySelector('#adGo'); g.disabled = false; g.textContent = 'See who liked me'; } }, 1000);
@@ -815,7 +815,7 @@ async function adminView() {
 }
 const rewardAd = () => new Promise(res => {
   const o = document.createElement('div'); o.className = 'modal'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Advertisement');
-  o.innerHTML = '<div class="modal-box"><p class="help" style="color:#0c1233">Coming soon...</p><div class="adbox">Your ad will appear here</div><p><b id="adT">15</b> seconds left</p><div class="livebtns" style="justify-content:center"><button class="btn primary small" id="adGo" type="button" disabled>Please wait</button><button class="btn ghost small" id="adX" type="button">Cancel</button></div></div>';
+  o.innerHTML = '<div class="modal-box"><p class="help" style="color:#0c1233">Coming soon...</p><div class="adbox">Ads are currently not available</div><p><b id="adT">15</b> seconds left</p><div class="livebtns" style="justify-content:center"><button class="btn primary small" id="adGo" type="button" disabled>Please wait</button><button class="btn ghost small" id="adX" type="button">Cancel</button></div></div>';
   document.body.appendChild(o);
   let t = 15; const done = v => { clearInterval(iv); o.remove(); res(v); };
   const iv = setInterval(() => { t--; o.querySelector('#adT').textContent = t; if (t <= 0) { clearInterval(iv); const g = o.querySelector('#adGo'); g.disabled = false; g.textContent = 'Claim 5 Zents'; } }, 1000);
