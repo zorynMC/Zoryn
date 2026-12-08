@@ -460,12 +460,76 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
 .rpt small{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .rtag{padding:2px 7px;border:1px solid var(--line);border-radius:5px;font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--danger)}
 .rbt{display:flex;gap:8px;flex-wrap:wrap}
+.rdx{font-family:var(--mono)}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3920891396182729" crossorigin="anonymous"></script>
 </head>
 <body data-theme="zoryn">
 <script>try{var m={light:"zlight",cream:"zlight",blue:"zslate",moss:"zslate"}[localStorage.getItem("zsite")];if(m)document.body.dataset.theme=m}catch(e){}</script>
-<div id="app"></div>
+<div id="app">
+  <main class="wrap">
+    <header class="top">
+      <a class="domain" href="/" data-link="">zoryn.fun</a>
+      <nav class="tnav"><a href="/discover" data-link="">Discover</a><a href="/leaderboard" data-link="">Leaderboard</a><a href="/guides">Guides</a><a href="/pricing">Pricing</a><a href="/help">Help</a></nav>
+      <a class="btn ghost small" id="navBtn" href="/login?mode=login" data-link="">Log in</a>
+      <button class="gear" type="button" data-settings="" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+    </header>
+    <section>
+      <h1 class="wordmark">zoryn</h1>
+      <p class="tagline">Your links on one page, at an address people can remember.</p>
+      <form class="search" id="searchF" autocomplete="off"><span>zoryn.fun/</span><label class="vh" for="searchIn">Search a name</label><input id="searchIn" placeholder="search a name" maxlength="20" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="btn" type="submit">Go</button></form>
+      <p class="search-msg" id="searchMsg" role="status"></p>
+      <p class="dlink"><a href="/discover" data-link="">Browse Discover</a> · <a href="/leaderboard" data-link="">Leaderboard</a> · <a href="#" data-invite="">Invite friends</a></p>
+    </section>
+    <section class="projects" aria-label="Projects">
+      <div class="project live">
+        <div>
+          
+          <h2>Your page</h2>
+          <p class="lead">Claim zoryn.fun/yourname, add a bio and your links, and share it anywhere.</p>
+          <div id="claimBox"><form class="claim" id="claim" autocomplete="off">
+            <span>zoryn.fun/</span>
+            <label class="vh" for="claimName">Pick your name</label>
+            <input id="claimName" placeholder="yourname" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="go">
+            <button class="btn" type="submit">Claim</button>
+          </form>
+          <p class="claim-msg" id="claimMsg" role="status" aria-live="polite">3 to 20 letters, numbers or underscores.</p>
+          <ol class="steps"><li>Claim your name</li><li>Add your bio and links</li><li>Share it anywhere</li></ol></div>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-url" id="mockUrl">zoryn.fun/tanvi</div>
+          <div class="mock-head"><span class="avatar" id="mockAv">T</span><div><b id="mockName">Tanvi Kulkarni</b><small id="mockHandle">@tanvi</small></div></div>
+          <p>Indie dev in Pune. Small tools, shipped solo.</p>
+          <ul class="mock-links"><li>Pixel Pomodoro on GitHub</li><li>Notes on shipping solo</li><li>Buy me a chai</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="sec rv"><h2 class="sec-h">What you get</h2>
+      <div class="feat">
+        <div class="fc"><b>01</b><h3>One address</h3><p>zoryn.fun/you goes in your bio, your resume, your email signature.</p></div>
+        <div class="fc"><b>02</b><h3>19 themes</h3><p>Pick one and it is yours. Plus lets you set your own colours and fonts.</p></div>
+        <div class="fc"><b>03</b><h3>Views and likes</h3><p>A plain count of who stopped by.</p></div>
+        <div class="fc"><b>04</b><h3>Link taps</h3><p>See which links actually get clicked.</p></div>
+        <div class="fc"><b>05</b><h3>QR code</h3><p>Put it on a sticker, a card or a poster.</p></div>
+        <div class="fc"><b>06</b><h3>Free to start</h3><p>Claim a name, add your links. No card asked.</p></div>
+      </div></section>
+    <section class="sec rv"><h2 class="sec-h">Pick a look</h2>
+      <div class="marq" aria-hidden="true"><div><span class="tsw" data-theme="cobalt"><i></i>Aa</span><span class="tsw" data-theme="paper"><i></i>Aa</span><span class="tsw" data-theme="ember"><i></i>Aa</span><span class="tsw" data-theme="moss"><i></i>Aa</span><span class="tsw" data-theme="sunset"><i></i>Aa</span><span class="tsw" data-theme="night"><i></i>Aa</span><span class="tsw" data-theme="lilac"><i></i>Aa</span><span class="tsw" data-theme="ocean"><i></i>Aa</span><span class="tsw" data-theme="rose"><i></i>Aa</span><span class="tsw" data-theme="mint"><i></i>Aa</span><span class="tsw" data-theme="gold"><i></i>Aa</span><span class="tsw" data-theme="sky"><i></i>Aa</span><span class="tsw" data-theme="candy"><i></i>Aa</span><span class="tsw" data-theme="forest"><i></i>Aa</span><span class="tsw" data-theme="peach"><i></i>Aa</span><span class="tsw" data-theme="graphite"><i></i>Aa</span><span class="tsw" data-theme="sand"><i></i>Aa</span><span class="tsw" data-theme="violet"><i></i>Aa</span><span class="tsw" data-theme="lemon"><i></i>Aa</span><span class="tsw" data-theme="cobalt"><i></i>Aa</span><span class="tsw" data-theme="paper"><i></i>Aa</span><span class="tsw" data-theme="ember"><i></i>Aa</span><span class="tsw" data-theme="moss"><i></i>Aa</span><span class="tsw" data-theme="sunset"><i></i>Aa</span><span class="tsw" data-theme="night"><i></i>Aa</span><span class="tsw" data-theme="lilac"><i></i>Aa</span><span class="tsw" data-theme="ocean"><i></i>Aa</span><span class="tsw" data-theme="rose"><i></i>Aa</span><span class="tsw" data-theme="mint"><i></i>Aa</span><span class="tsw" data-theme="gold"><i></i>Aa</span><span class="tsw" data-theme="sky"><i></i>Aa</span><span class="tsw" data-theme="candy"><i></i>Aa</span><span class="tsw" data-theme="forest"><i></i>Aa</span><span class="tsw" data-theme="peach"><i></i>Aa</span><span class="tsw" data-theme="graphite"><i></i>Aa</span><span class="tsw" data-theme="sand"><i></i>Aa</span><span class="tsw" data-theme="violet"><i></i>Aa</span><span class="tsw" data-theme="lemon"><i></i>Aa</span></div></div></section>
+    <section class="sec rv"><h2 class="sec-h">Pricing</h2><p class="sec-p">One-time passes. No subscription, no auto-renew.</p>
+      <div class="price">
+        <div class="pc"><small>Free</small><b>₹0</b><ul><li>Your page and 19 themes</li><li>Views and likes</li><li>QR code</li></ul></div>
+        <div class="pc"><small>Plus · 30 days</small><b>₹69</b><ul><li>Custom colours and fonts</li><li>See who viewed and liked</li></ul></div>
+        <div class="pc pop"><small>Plus · 1 year · best value</small><b>₹399</b><ul><li>Everything in Plus</li><li>About ₹33 a month</li></ul></div>
+        <div class="pc"><small>Plus · lifetime</small><b>₹999</b><ul><li>Everything in Plus</li><li>Pay once, keep it</li></ul></div>
+      </div><p class="help" style="text-align:center;margin-top:14px">Coming soon...</p></section>
+    <section class="sec rv"><h2 class="sec-h">Questions</h2>
+      <details class="qa"><summary>Is Zoryn free?</summary><p>Yes. Your page, 19 themes, likes, views and a QR code are free. Plus adds custom colours and fonts and the names of who viewed and liked you.</p></details>
+      <details class="qa"><summary>What do I put in my bio?</summary><p>One address: zoryn.fun/yourname. Everything else lives behind it.</p></details>
+      <details class="qa"><summary>How much is Plus?</summary><p>₹69 for 30 days, ₹399 for a year or ₹999 for life. One-time, no auto-renew.</p></details>
+      <p><a href="/help">More answers in the Help center</a></p></section>
+    <section class="sec rv cta"><h2 class="sec-h">Pick your name while it is still free</h2><a class="btn" href="/" id="ctaTop">Claim it now</a></section>
+    <p class="foot">© 2026 Zoryn · by Sharik, founder<br><a href="/discover" data-link="">Discover</a> · <a href="/leaderboard" data-link="">Leaderboard</a> · <a href="/about">About</a> · <a href="/guides">Guides</a> · <a href="/help">Help</a> · <a href="/pricing">Pricing</a><br><a href="/terms" data-link="">Terms</a> · <a href="/privacy" data-link="">Privacy</a> · <a href="/refund" data-link="">Refunds</a> · <a href="/contact" data-link="">Contact</a></p>
+  </main></div>
 <noscript><main class="wrap narrow"><h1 class="h1">Zoryn by Sharik</h1><p class="sub">Zoryn is a link-in-bio website founded by Sharik. Claim zoryn.fun/yourname, add a bio and your links, and share one page everywhere.</p><p class="sub">This site needs JavaScript. Turn it on and reload.</p></main></noscript>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -841,6 +905,28 @@ const reportModal = d => {
     o.remove(); toast('Thanks. We will review it.');
   };
 };
+async function adminCodes() {
+  const main = document.querySelector('main.wrap'); if (!main) return;
+  main.insertAdjacentHTML('beforeend', `<h2 class="h2" style="margin-top:34px">Plus codes</h2>
+    <p class="sub">Make a code after someone pays you. Send it to them, and they type it into the Shop. They can gift it to a friend too.</p>
+    <div class="inv" style="margin-top:14px"><select id="cPlan" aria-label="Plan" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit"><option value="month">Plus 30 days (₹69)</option><option value="year">Plus 1 year (₹399)</option><option value="lifetime">Plus lifetime (₹999)</option></select><button class="btn primary small" type="button" id="cMake">Make code</button></div>
+    <div id="cNew" style="margin-top:12px"></div>
+    <h2 class="h2" style="margin-top:28px;font-size:18px">Codes</h2><div id="cL" class="help">Loading…</div>`);
+  const names = { month: '30 days', year: '1 year', lifetime: 'lifetime' };
+  const load = async () => {
+    const { data, error } = await sb.rpc('admin_list_codes');
+    if (error) { $('#cL').textContent = 'Could not load. Run the latest SQL.'; return; }
+    $('#cL').innerHTML = data && data.length ? data.map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="font-family:var(--mono)">${esc(r.code)}</b> · Plus ${names[r.plan] || esc(r.plan)}<br><small class="help">${r.redeemed_by ? 'Used by @' + esc(r.redeemed_by) : 'Not used yet'}</small></div>`).join('') : 'No codes yet.';
+  };
+  $('#cMake').onclick = async () => {
+    const { data, error } = await sb.rpc('admin_make_code', { p_plan: $('#cPlan').value });
+    if (error || !data) return toast('Could not make a code.');
+    $('#cNew').innerHTML = `<p class="help" style="margin:0">New code (copy and send it):</p><p style="font-family:var(--mono);font-size:22px;font-weight:700;margin:6px 0">${esc(data)}</p><button class="btn ghost small" type="button" id="cCopy">Copy</button>`;
+    $('#cCopy').onclick = async () => { try { await navigator.clipboard.writeText(data); toast('Copied.'); } catch (e) { toast('Select and copy it.'); } };
+    load();
+  };
+  load();
+}
 async function adminReports() {
   const main = document.querySelector('main.wrap'); if (!main) return;
   main.insertAdjacentHTML('beforeend', '<h2 class="h2" style="margin-top:34px">Reports</h2><p class="sub">What people reported. Hiding a page takes it offline for everyone except its owner.</p><div id="rpL" class="help" style="margin-top:14px">Loading…</div>');
@@ -929,6 +1015,7 @@ async function adminView() {
   $('#aL').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) setB(b.dataset.u, b.dataset.rm, false); });
   loadList();
   adminReports();
+  adminCodes();
   adminDecor();
 }
 const rewardAd = () => new Promise(res => {
@@ -1196,10 +1283,14 @@ async function shopView() {
         <button class="btn primary" id="gDaily" type="button" ${st.daily_ready ? '' : 'disabled'}>${st.daily_ready ? 'Daily reward +10' : 'Daily reward: come back tomorrow'}</button>
         <button class="btn ghost" id="gAd" type="button" ${st.ads_left > 0 ? '' : 'disabled'}>${st.ads_left > 0 ? 'Watch an ad +5 (' + st.ads_left + ' left today)' : 'No ads left today'}</button>
       </div>
+      <h2 class="h2" style="margin-top:26px">Plus code</h2>
+      <p class="help">Bought Plus? Type your code here. Gift codes work the same way.</p>
+      <div class="inv" style="margin-top:12px"><input id="rdCode" placeholder="ZORYN-XXXXXXXX" autocapitalize="characters" spellcheck="false" aria-label="Plus code" style="font-family:var(--mono)"><button class="btn primary small" type="button" id="rdBtn">Redeem</button></div>
       <h2 class="h2" style="margin-top:26px">Looks</h2>
       <div class="shopgrid">${items.map(it => { const has = own.has(it.id), eq = own.get(it.id); return `<div class="scard">${prev(it)}<b>${esc(it.name)}</b><small>${it.kind === 'frame' ? 'Picture ring' : 'Name style'}</small>${has ? `<button class="btn ${eq ? 'ghost' : 'primary'} small" type="button" data-eq="${esc(it.id)}" data-on="${eq ? 0 : 1}">${eq ? 'Unequip' : 'Equip'}</button>` : `<button class="btn primary small" type="button" data-buy="${esc(it.id)}">✦ ${num(it.price)}</button>`}</div>`; }).join('')}</div>
     </main>`);
     
+    $('#rdBtn').onclick = async () => { const c = ($('#rdCode').value || '').trim().toUpperCase(); if (!c) return toast('Type a code first.'); const { error } = await sb.rpc('redeem_code', { p_code: c }); if (error) return toast(String(error.message).includes('used') ? 'That code was already used.' : 'That code is not valid.'); $('#rdCode').value = ''; toast('Plus is on. Thanks!'); draw(); };
     $('#gDaily').onclick = async () => { const { error } = await sb.rpc('claim_daily'); if (error) return toast('You already claimed today.'); toast('+10 Zents!'); draw(); };
     $('#gAd').onclick = async () => { if (!await rewardAd()) return; const { error } = await sb.rpc('claim_ad_reward'); if (error) return toast('No ad rewards left today.'); toast('+5 Zents!'); draw(); };
     document.querySelectorAll('[data-buy]').forEach(x => x.onclick = () => comingSoon());

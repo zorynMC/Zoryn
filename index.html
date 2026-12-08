@@ -460,6 +460,7 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
 .rpt small{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .rtag{padding:2px 7px;border:1px solid var(--line);border-radius:5px;font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--danger)}
 .rbt{display:flex;gap:8px;flex-wrap:wrap}
+.rdx{font-family:var(--mono)}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3920891396182729" crossorigin="anonymous"></script>
 </head>
@@ -904,6 +905,28 @@ const reportModal = d => {
     o.remove(); toast('Thanks. We will review it.');
   };
 };
+async function adminCodes() {
+  const main = document.querySelector('main.wrap'); if (!main) return;
+  main.insertAdjacentHTML('beforeend', `<h2 class="h2" style="margin-top:34px">Plus codes</h2>
+    <p class="sub">Make a code after someone pays you. Send it to them, and they type it into the Shop. They can gift it to a friend too.</p>
+    <div class="inv" style="margin-top:14px"><select id="cPlan" aria-label="Plan" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit"><option value="month">Plus 30 days (₹69)</option><option value="year">Plus 1 year (₹399)</option><option value="lifetime">Plus lifetime (₹999)</option></select><button class="btn primary small" type="button" id="cMake">Make code</button></div>
+    <div id="cNew" style="margin-top:12px"></div>
+    <h2 class="h2" style="margin-top:28px;font-size:18px">Codes</h2><div id="cL" class="help">Loading…</div>`);
+  const names = { month: '30 days', year: '1 year', lifetime: 'lifetime' };
+  const load = async () => {
+    const { data, error } = await sb.rpc('admin_list_codes');
+    if (error) { $('#cL').textContent = 'Could not load. Run the latest SQL.'; return; }
+    $('#cL').innerHTML = data && data.length ? data.map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="font-family:var(--mono)">${esc(r.code)}</b> · Plus ${names[r.plan] || esc(r.plan)}<br><small class="help">${r.redeemed_by ? 'Used by @' + esc(r.redeemed_by) : 'Not used yet'}</small></div>`).join('') : 'No codes yet.';
+  };
+  $('#cMake').onclick = async () => {
+    const { data, error } = await sb.rpc('admin_make_code', { p_plan: $('#cPlan').value });
+    if (error || !data) return toast('Could not make a code.');
+    $('#cNew').innerHTML = `<p class="help" style="margin:0">New code (copy and send it):</p><p style="font-family:var(--mono);font-size:22px;font-weight:700;margin:6px 0">${esc(data)}</p><button class="btn ghost small" type="button" id="cCopy">Copy</button>`;
+    $('#cCopy').onclick = async () => { try { await navigator.clipboard.writeText(data); toast('Copied.'); } catch (e) { toast('Select and copy it.'); } };
+    load();
+  };
+  load();
+}
 async function adminReports() {
   const main = document.querySelector('main.wrap'); if (!main) return;
   main.insertAdjacentHTML('beforeend', '<h2 class="h2" style="margin-top:34px">Reports</h2><p class="sub">What people reported. Hiding a page takes it offline for everyone except its owner.</p><div id="rpL" class="help" style="margin-top:14px">Loading…</div>');
@@ -992,6 +1015,7 @@ async function adminView() {
   $('#aL').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) setB(b.dataset.u, b.dataset.rm, false); });
   loadList();
   adminReports();
+  adminCodes();
   adminDecor();
 }
 const rewardAd = () => new Promise(res => {
@@ -1259,10 +1283,14 @@ async function shopView() {
         <button class="btn primary" id="gDaily" type="button" ${st.daily_ready ? '' : 'disabled'}>${st.daily_ready ? 'Daily reward +10' : 'Daily reward: come back tomorrow'}</button>
         <button class="btn ghost" id="gAd" type="button" ${st.ads_left > 0 ? '' : 'disabled'}>${st.ads_left > 0 ? 'Watch an ad +5 (' + st.ads_left + ' left today)' : 'No ads left today'}</button>
       </div>
+      <h2 class="h2" style="margin-top:26px">Plus code</h2>
+      <p class="help">Bought Plus? Type your code here. Gift codes work the same way.</p>
+      <div class="inv" style="margin-top:12px"><input id="rdCode" placeholder="ZORYN-XXXXXXXX" autocapitalize="characters" spellcheck="false" aria-label="Plus code" style="font-family:var(--mono)"><button class="btn primary small" type="button" id="rdBtn">Redeem</button></div>
       <h2 class="h2" style="margin-top:26px">Looks</h2>
       <div class="shopgrid">${items.map(it => { const has = own.has(it.id), eq = own.get(it.id); return `<div class="scard">${prev(it)}<b>${esc(it.name)}</b><small>${it.kind === 'frame' ? 'Picture ring' : 'Name style'}</small>${has ? `<button class="btn ${eq ? 'ghost' : 'primary'} small" type="button" data-eq="${esc(it.id)}" data-on="${eq ? 0 : 1}">${eq ? 'Unequip' : 'Equip'}</button>` : `<button class="btn primary small" type="button" data-buy="${esc(it.id)}">✦ ${num(it.price)}</button>`}</div>`; }).join('')}</div>
     </main>`);
     
+    $('#rdBtn').onclick = async () => { const c = ($('#rdCode').value || '').trim().toUpperCase(); if (!c) return toast('Type a code first.'); const { error } = await sb.rpc('redeem_code', { p_code: c }); if (error) return toast(String(error.message).includes('used') ? 'That code was already used.' : 'That code is not valid.'); $('#rdCode').value = ''; toast('Plus is on. Thanks!'); draw(); };
     $('#gDaily').onclick = async () => { const { error } = await sb.rpc('claim_daily'); if (error) return toast('You already claimed today.'); toast('+10 Zents!'); draw(); };
     $('#gAd').onclick = async () => { if (!await rewardAd()) return; const { error } = await sb.rpc('claim_ad_reward'); if (error) return toast('No ad rewards left today.'); toast('+5 Zents!'); draw(); };
     document.querySelectorAll('[data-buy]').forEach(x => x.onclick = () => comingSoon());
