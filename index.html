@@ -465,7 +465,70 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
 </head>
 <body data-theme="zoryn">
 <script>try{var m={light:"zlight",cream:"zlight",blue:"zslate",moss:"zslate"}[localStorage.getItem("zsite")];if(m)document.body.dataset.theme=m}catch(e){}</script>
-<div id="app"></div>
+<div id="app">
+  <main class="wrap">
+    <header class="top">
+      <a class="domain" href="/" data-link="">zoryn.fun</a>
+      <nav class="tnav"><a href="/discover" data-link="">Discover</a><a href="/leaderboard" data-link="">Leaderboard</a><a href="/guides">Guides</a><a href="/pricing">Pricing</a><a href="/help">Help</a></nav>
+      <a class="btn ghost small" id="navBtn" href="/login?mode=login" data-link="">Log in</a>
+      <button class="gear" type="button" data-settings="" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+    </header>
+    <section>
+      <h1 class="wordmark">zoryn</h1>
+      <p class="tagline">Your links on one page, at an address people can remember.</p>
+      <form class="search" id="searchF" autocomplete="off"><span>zoryn.fun/</span><label class="vh" for="searchIn">Search a name</label><input id="searchIn" placeholder="search a name" maxlength="20" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="btn" type="submit">Go</button></form>
+      <p class="search-msg" id="searchMsg" role="status"></p>
+      <p class="dlink"><a href="/discover" data-link="">Browse Discover</a> · <a href="/leaderboard" data-link="">Leaderboard</a> · <a href="#" data-invite="">Invite friends</a></p>
+    </section>
+    <section class="projects" aria-label="Projects">
+      <div class="project live">
+        <div>
+          
+          <h2>Your page</h2>
+          <p class="lead">Claim zoryn.fun/yourname, add a bio and your links, and share it anywhere.</p>
+          <div id="claimBox"><form class="claim" id="claim" autocomplete="off">
+            <span>zoryn.fun/</span>
+            <label class="vh" for="claimName">Pick your name</label>
+            <input id="claimName" placeholder="yourname" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="go">
+            <button class="btn" type="submit">Claim</button>
+          </form>
+          <p class="claim-msg" id="claimMsg" role="status" aria-live="polite">3 to 20 letters, numbers or underscores.</p>
+          <ol class="steps"><li>Claim your name</li><li>Add your bio and links</li><li>Share it anywhere</li></ol></div>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-url" id="mockUrl">zoryn.fun/tanvi</div>
+          <div class="mock-head"><span class="avatar" id="mockAv">T</span><div><b id="mockName">Tanvi Kulkarni</b><small id="mockHandle">@tanvi</small></div></div>
+          <p>Indie dev in Pune. Small tools, shipped solo.</p>
+          <ul class="mock-links"><li>Pixel Pomodoro on GitHub</li><li>Notes on shipping solo</li><li>Buy me a chai</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="sec rv"><h2 class="sec-h">What you get</h2>
+      <div class="feat">
+        <div class="fc"><b>01</b><h3>One address</h3><p>zoryn.fun/you goes in your bio, your resume, your email signature.</p></div>
+        <div class="fc"><b>02</b><h3>19 themes</h3><p>Pick one and it is yours. Plus lets you set your own colours and fonts.</p></div>
+        <div class="fc"><b>03</b><h3>Views and likes</h3><p>A plain count of who stopped by.</p></div>
+        <div class="fc"><b>04</b><h3>Link taps</h3><p>See which links actually get clicked.</p></div>
+        <div class="fc"><b>05</b><h3>QR code</h3><p>Put it on a sticker, a card or a poster.</p></div>
+        <div class="fc"><b>06</b><h3>Free to start</h3><p>Claim a name, add your links. No card asked.</p></div>
+      </div></section>
+    <section class="sec rv"><h2 class="sec-h">Pick a look</h2>
+      <div class="marq" aria-hidden="true"><div><span class="tsw" data-theme="cobalt"><i></i>Aa</span><span class="tsw" data-theme="paper"><i></i>Aa</span><span class="tsw" data-theme="ember"><i></i>Aa</span><span class="tsw" data-theme="moss"><i></i>Aa</span><span class="tsw" data-theme="sunset"><i></i>Aa</span><span class="tsw" data-theme="night"><i></i>Aa</span><span class="tsw" data-theme="lilac"><i></i>Aa</span><span class="tsw" data-theme="ocean"><i></i>Aa</span><span class="tsw" data-theme="rose"><i></i>Aa</span><span class="tsw" data-theme="mint"><i></i>Aa</span><span class="tsw" data-theme="gold"><i></i>Aa</span><span class="tsw" data-theme="sky"><i></i>Aa</span><span class="tsw" data-theme="candy"><i></i>Aa</span><span class="tsw" data-theme="forest"><i></i>Aa</span><span class="tsw" data-theme="peach"><i></i>Aa</span><span class="tsw" data-theme="graphite"><i></i>Aa</span><span class="tsw" data-theme="sand"><i></i>Aa</span><span class="tsw" data-theme="violet"><i></i>Aa</span><span class="tsw" data-theme="lemon"><i></i>Aa</span><span class="tsw" data-theme="cobalt"><i></i>Aa</span><span class="tsw" data-theme="paper"><i></i>Aa</span><span class="tsw" data-theme="ember"><i></i>Aa</span><span class="tsw" data-theme="moss"><i></i>Aa</span><span class="tsw" data-theme="sunset"><i></i>Aa</span><span class="tsw" data-theme="night"><i></i>Aa</span><span class="tsw" data-theme="lilac"><i></i>Aa</span><span class="tsw" data-theme="ocean"><i></i>Aa</span><span class="tsw" data-theme="rose"><i></i>Aa</span><span class="tsw" data-theme="mint"><i></i>Aa</span><span class="tsw" data-theme="gold"><i></i>Aa</span><span class="tsw" data-theme="sky"><i></i>Aa</span><span class="tsw" data-theme="candy"><i></i>Aa</span><span class="tsw" data-theme="forest"><i></i>Aa</span><span class="tsw" data-theme="peach"><i></i>Aa</span><span class="tsw" data-theme="graphite"><i></i>Aa</span><span class="tsw" data-theme="sand"><i></i>Aa</span><span class="tsw" data-theme="violet"><i></i>Aa</span><span class="tsw" data-theme="lemon"><i></i>Aa</span></div></div></section>
+    <section class="sec rv"><h2 class="sec-h">Pricing</h2><p class="sec-p">One-time passes. No subscription, no auto-renew.</p>
+      <div class="price">
+        <div class="pc"><small>Free</small><b>₹0</b><ul><li>Your page and 19 themes</li><li>Views and likes</li><li>QR code</li></ul></div>
+        <div class="pc"><small>Plus · 30 days</small><b>₹69</b><ul><li>Custom colours and fonts</li><li>See who viewed and liked</li></ul></div>
+        <div class="pc pop"><small>Plus · 1 year · best value</small><b>₹399</b><ul><li>Everything in Plus</li><li>About ₹33 a month</li></ul></div>
+        <div class="pc"><small>Plus · lifetime</small><b>₹999</b><ul><li>Everything in Plus</li><li>Pay once, keep it</li></ul></div>
+      </div><p class="help" style="text-align:center;margin-top:14px">Coming soon...</p></section>
+    <section class="sec rv"><h2 class="sec-h">Questions</h2>
+      <details class="qa"><summary>Is Zoryn free?</summary><p>Yes. Your page, 19 themes, likes, views and a QR code are free. Plus adds custom colours and fonts and the names of who viewed and liked you.</p></details>
+      <details class="qa"><summary>What do I put in my bio?</summary><p>One address: zoryn.fun/yourname. Everything else lives behind it.</p></details>
+      <details class="qa"><summary>How much is Plus?</summary><p>₹69 for 30 days, ₹399 for a year or ₹999 for life. One-time, no auto-renew.</p></details>
+      <p><a href="/help">More answers in the Help center</a></p></section>
+    <section class="sec rv cta"><h2 class="sec-h">Pick your name while it is still free</h2><a class="btn" href="/" id="ctaTop">Claim it now</a></section>
+    <p class="foot">© 2026 Zoryn · by Sharik, founder<br><a href="/discover" data-link="">Discover</a> · <a href="/leaderboard" data-link="">Leaderboard</a> · <a href="/about">About</a> · <a href="/guides">Guides</a> · <a href="/help">Help</a> · <a href="/pricing">Pricing</a><br><a href="/terms" data-link="">Terms</a> · <a href="/privacy" data-link="">Privacy</a> · <a href="/refund" data-link="">Refunds</a> · <a href="/contact" data-link="">Contact</a></p>
+  </main></div>
 <noscript><main class="wrap narrow"><h1 class="h1">Zoryn by Sharik</h1><p class="sub">Zoryn is a link-in-bio website founded by Sharik. Claim zoryn.fun/yourname, add a bio and your links, and share one page everywhere.</p><p class="sub">This site needs JavaScript. Turn it on and reload.</p></main></noscript>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
