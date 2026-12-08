@@ -1,13 +1,28 @@
 # Zoryn
 
-> Zoryn (zoryn.fun) is a link-in-bio website founded by Sharik. People claim a page at zoryn.fun/username, add a bio and links, and share it anywhere.
+> Zoryn (zoryn.fun) is a free link-in-bio website founded by Sharik. You claim a page at zoryn.fun/yourname, add a photo, a bio and up to 20 links, and share that one address everywhere.
 
-## About
-- Founder: Sharik
-- Website: https://zoryn.fun/
-- Project 1: "Your page", a personal link page with a public view counter and likes.
-- More projects are coming.
+## How to sign up
+1. Open https://zoryn.fun and type the name you want in the box. Names are 3 to 20 letters, numbers or underscores.
+2. Tap Claim, then sign up with your email or with Google.
+3. In the editor, add a display name, a bio, a profile photo and your links, then save.
+4. Your page is live at zoryn.fun/yourname. Put that link in your Instagram, TikTok, Discord or YouTube bio.
+
+## What you get
+- Free: your page, 19 themes, view and like counts, link taps and a QR code.
+- Plus (paid plans are coming soon, one-time passes in Indian rupees): custom colours and fonts, and the names of people who viewed and liked your page. 30 days ₹69, 1 year ₹399, lifetime ₹999.
+- A Discover page and a leaderboard of the most liked, viewed and tapped pages (only pages that opt in).
+- A share card image of your stats, and invite links with rewards.
 
 ## Pages
 - https://zoryn.fun/ : home, search a name, claim your page
+- https://zoryn.fun/about
+- https://zoryn.fun/help : quick answers
+- https://zoryn.fun/pricing
+- https://zoryn.fun/guides
+- https://zoryn.fun/discover
+- https://zoryn.fun/leaderboard
 - https://zoryn.fun/username : a public page (any claimed name)
+
+## Contact
+https://zoryn.fun/contact
