@@ -462,6 +462,15 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
 .rbt{display:flex;gap:8px;flex-wrap:wrap}
 .rdx{font-family:var(--mono)}
 .zlink{margin-top:0}
+.dmrow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:var(--fg)}
+.dmrow .avatar{width:44px;height:44px;margin:0;font-size:18px}.dmrow b{display:block}
+.dmrow small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:4px}
+.dmhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dmlog{display:grid;gap:8px;max-height:58vh;overflow:auto;padding:12px 0}
+.dmm{max-width:78%;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);justify-self:start}
+.dmm.me{justify-self:end;background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.dmm p{margin:0;overflow-wrap:anywhere}.dmm small{font-family:var(--mono);font-size:11px;opacity:.8}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3920891396182729" crossorigin="anonymous"></script>
 </head>
@@ -569,7 +578,7 @@ const THEMES = [
   { id: 'lemon', name: 'Lemon' }
 ];
 const THEME_IDS = THEMES.map(t => t.id).concat('custom', 'zoryn', 'zlight', 'zslate');
-const RESERVED = new Set(['login','signup','edit','reset','admin','shop','notification','notifications','api','app','about','help','support','settings','dashboard','privacy','terms','refund','pricing','guides','discover','leaderboard','zoryn','www','mail','static','assets','index','home','explore','contact','blog','status','root','null','undefined']);
+const RESERVED = new Set(['login','signup','edit','reset','admin','shop','notification','notifications','api','app','about','help','support','settings','dashboard','privacy','terms','refund','pricing','guides','discover','leaderboard','messages','zoryn','www','mail','static','assets','index','home','explore','contact','blog','status','root','null','undefined']);
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const MAX_LINKS = 20;
 const NAME_HINT = '3 to 20 letters, numbers or underscores.';
@@ -801,7 +810,8 @@ const LEGAL = {
 <li>jsDelivr: loads code libraries.</li></ul>
 <h2>How long we keep it</h2><p>Until you delete your page or account. Views, likes and taps are removed with the page. Backups may keep copies for a short time.</p>
 <h2>Your choices</h2><p>You can edit or delete your page in the editor. To ask for a copy of your data or to have your account deleted, use the <a href="/contact" data-link>Contact page</a>.</p>
-<h2>Advertising</h2><p>Some pages, such as the guides and help pages, may show ads from Google AdSense. Google and its partners may use cookies to show ads based on your visits to this and other sites. You can manage ad personalisation in <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a>. Ads are not shown on profile pages.</p>\n<h2>Children</h2><p>Zoryn is not for children under 13. If you think a child has an account, contact us and we will remove it.</p>
+<h2>Advertising</h2><p>Some pages, such as the guides and help pages, may show ads from Google AdSense. Google and its partners may use cookies to show ads based on your visits to this and other sites. You can manage ad personalisation in <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a>. Ads are not shown on profile pages.</p>\n<h2>Messages</h2><p>People with a finished page can send you messages, and you can reply. Only you and the other person see them. You can block someone or report a message. If a message is reported, our admin can read that message to review it. Messages are deleted when your account is deleted.</p>
+<h2>Children</h2><p>Zoryn is not for children under 13. If you think a child has an account, contact us and we will remove it.</p>
 <h2>Changes</h2><p>We may update this policy and will change the date above when we do.</p>` },
   refund: { title: 'Refund and Cancellation Policy', body: () => `
 <p>Last updated: 30 November 2026</p>
@@ -876,6 +886,45 @@ async function leaderboardView() {
   $('#lbR').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; $('#lbR').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); load(); });
   load();
 }
+function dmTime(t) { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('en', { day: 'numeric', month: 'short' }); }
+function dmErr(m) { m = String(m || ''); if (m.includes('finish your page')) return 'Finish your page first (photo, bio, one link).'; if (m.includes('not finished')) return 'That page is not finished yet.'; if (m.includes('blocked')) return 'You cannot message this person.'; if (m.includes('too fast')) return 'Slow down a little, then try again.'; if (m.includes('no such page')) return 'No page with that name.'; if (m.includes('yourself')) return 'You cannot message yourself.'; return 'Could not send. Try again.'; }
+async function dmSend(who, body) { const { data, error } = await sb.rpc('dm_send', { p_username: who, p_body: body }); if (error) throw new Error(dmErr(error.message)); return data; }
+async function dmOpen(box, tid, who) {
+  const { data, error } = await sb.rpc('dm_messages', { p_thread: tid });
+  if (error) { box.innerHTML = '<p class="help">This chat is not available.</p>'; return; }
+  const atBottom = true;
+  box.innerHTML = `<div class="dmhead"><a class="btn ghost small" href="/messages" data-link>Back</a><b>@${esc(who)}</b><span><button class="linkbtn" type="button" data-dmblock>Block</button></span></div>
+    <div class="dmlog" id="dmLog">${(data || []).map(m => `<div class="dmm${m.mine ? ' me' : ''}"><p>${esc(m.body)}</p><small>${dmTime(m.created_at)}${m.mine ? '' : ` · <button class="linkbtn" type="button" data-dmrep="${m.id}">report</button>`}</small></div>`).join('') || '<p class="help">No messages yet. Say hi.</p>'}</div>
+    <form id="dmForm" class="inv"><input id="dmIn" maxlength="500" placeholder="Write a message" aria-label="Write a message" autocomplete="off"><button class="btn primary small" type="submit">Send</button></form>`;
+  const log = $('#dmLog'); if (log && atBottom) log.scrollTop = log.scrollHeight;
+  box.onclick = async e => {
+    if (e.target.closest('[data-dmblock]')) { if (!confirm('Block @' + who + '? They will not be able to message you.')) return; const { error } = await sb.rpc('dm_block', { p_username: who, p_on: true }); toast(error ? 'Could not block.' : 'Blocked.'); if (!error) redirect('/messages'); }
+    const r = e.target.closest('[data-dmrep]'); if (r) { const { error } = await sb.rpc('dm_report', { p_message: Number(r.dataset.dmrep) }); toast(error ? 'Could not send the report.' : 'Thanks. We will review it.'); }
+  };
+  $('#dmForm').onsubmit = async e => { e.preventDefault(); const i = $('#dmIn'); const t = i.value.trim(); if (!t) return; i.value = ''; try { await dmSend(who, t); dmOpen(box, tid, who); } catch (x) { i.value = t; toast(x.message); } };
+}
+async function messagesView() {
+  setTheme('zoryn'); document.title = 'Messages | Zoryn';
+  if (!sb) return show(errorHtml('Messages are not available right now.'));
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return redirect('/login?mode=login');
+  show(`<main class="wrap"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a><a class="btn ghost small" href="/" data-link>Home</a></header><h1 class="h1">Messages</h1><div id="dmBox" style="margin-top:18px"></div></main>`);
+  const box = $('#dmBox');
+  const t = Number(new URLSearchParams(location.search).get('t')) || 0;
+  if (t) {
+    const { data } = await sb.rpc('dm_inbox'); const row = (data || []).find(r => Number(r.thread_id) === t);
+    await dmOpen(box, t, row ? row.username : 'chat');
+    const who = row ? row.username : 'chat';
+    if (window.__dmCh) sb.removeChannel(window.__dmCh);
+    window.__dmCh = sb.channel('dm-' + t).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages', filter: 'thread_id=eq.' + t }, () => { if (!document.getElementById('dmBox')) return; const i = document.getElementById('dmIn'); if (i && i.value.trim()) return; dmOpen(box, t, who); }).subscribe();
+    return;
+  }
+  const { data, error } = await sb.rpc('dm_inbox');
+  if (error) { box.innerHTML = '<p class="help">Could not load your messages. Run the latest SQL.</p>'; return; }
+  box.innerHTML = data && data.length ? data.map(r => `<a class="dmrow" href="/messages?t=${r.thread_id}" data-link>${avatarHtml(r.avatar_url, r.display_name || r.username, '')}<span style="min-width:0"><b>${esc(r.display_name || r.username)}</b><small>${esc(r.last_text || '')}</small></span><span style="text-align:right;font-family:var(--mono);font-size:12px;color:var(--muted)">${dmTime(r.last_at)}${r.unread ? '<br><i class="dot" style="display:inline-block"></i>' : ''}</span></a>`).join('') : '<p class="help" style="margin-top:14px">No messages yet. Open a page and tap Message.</p>';
+  if (window.__dmCh) sb.removeChannel(window.__dmCh);
+  window.__dmCh = sb.channel('dm-inbox').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, () => { if (document.getElementById('dmBox')) messagesView(); }).subscribe();
+}
 async function discoverView() {
   setTheme('zoryn'); document.title = 'Discover | Zoryn';
   show(`<main class="wrap"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a><span style="display:flex;gap:8px"><a class="btn ghost small" href="/leaderboard" data-link>Leaderboard</a><a class="btn ghost small" href="/" data-link>Home</a></span></header>
@@ -932,6 +981,12 @@ async function adminCodes() {
     load();
   };
   load();
+}
+async function adminDM() {
+  const main = document.querySelector('main.wrap'); if (!main) return;
+  main.insertAdjacentHTML('beforeend', '<h2 class="h2" style="margin-top:34px">Reported messages</h2><p class="sub">Only messages that someone reported are shown here. Everything else is private.</p><div id="dmR" class="help" style="margin-top:14px">Loading…</div>');
+  const { data, error } = await sb.rpc('admin_list_dm_reports');
+  $('#dmR').innerHTML = error ? 'Could not load. Run the latest SQL.' : data && data.length ? data.map(r => `<div class="rpt"><div><b>@${esc(r.sender || '?')}</b> to <b>@${esc(r.receiver || '?')}</b><small>${new Date(r.created_at).toLocaleString('en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div><p>${esc(r.body)}</p><small class="help">Reported by @${esc(r.reporter || '?')}</small></div>`).join('') : 'No reported messages.';
 }
 async function adminReports() {
   const main = document.querySelector('main.wrap'); if (!main) return;
@@ -1022,6 +1077,7 @@ async function adminView() {
   loadList();
   adminReports();
   adminCodes();
+  adminDM();
   adminDecor();
 }
 const rewardAd = () => new Promise(res => {
@@ -1348,6 +1404,7 @@ function route() {
   if (p === 'terms' || p === 'privacy' || p === 'refund' || p === 'contact') return legalView(p);
   if (p === 'discover') return discoverView();
   if (p === 'leaderboard') return leaderboardView();
+  if (p === 'messages') return messagesView();
   if (p === 'login') return loginView();
   if (p === 'reset') return resetView();
   if (p === 'edit') return editView();
@@ -1406,7 +1463,7 @@ function landingView() {
       <p class="tagline">Your links on one page, at an address people can remember.</p>
       <form class="search" id="searchF" autocomplete="off"><span>zoryn.fun/</span><label class="vh" for="searchIn">Search a name</label><input id="searchIn" placeholder="search a name" maxlength="20" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="btn" type="submit">Go</button></form>
       <p class="search-msg" id="searchMsg" role="status"></p>
-      <p class="dlink"><a href="/discover" data-link>Browse Discover</a> · <a href="/leaderboard" data-link>Leaderboard</a> · <a href="#" data-invite>Invite friends</a></p>
+      <p class="dlink"><a href="/discover" data-link>Browse Discover</a> · <a href="/leaderboard" data-link>Leaderboard</a> · <a href="#" data-invite>Invite friends</a> · <a href="/messages" data-link>Messages</a></p>
     </section>
     <section class="projects" aria-label="Projects">
       <div class="project live">
@@ -1654,7 +1711,7 @@ async function profileView(name) {
       ${items.map(i => `<li><a class="lk" href="${esc(i.u)}" ${i.u.startsWith('mailto:') ? '' : 'target="_blank"'} rel="noopener noreferrer nofollow ugc">${lkIcon(i)}<span class="lk-tx"><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span><span class="lk-go">${I.go}</span></a></li>`).join('')}
     </ul>` : ''}
     <p class="p-foot"><a class="btn ghost small" href="/" data-link>Make your own page</a></p>
-    <p class="help" style="text-align:center;margin-top:14px">Logged-in visitors may be shown to the page owner. <a href="/privacy" data-link>Privacy</a> · <a href="/terms" data-link>Terms</a> · <button class="linkbtn" id="reportBtn" type="button">Report</button></p>
+    <p class="help" style="text-align:center;margin-top:14px">Logged-in visitors may be shown to the page owner. <a href="/privacy" data-link>Privacy</a> · <a href="/terms" data-link>Terms</a> · <button class="linkbtn" id="dmBtn" type="button" hidden>Message</button> · <button class="linkbtn" id="reportBtn" type="button">Report</button></p>
   </main>`);
   fixAvatars(app);
   $('#share').addEventListener('click', () => shareUrl(title, location.origin + '/' + d.username));
@@ -1662,6 +1719,7 @@ async function profileView(name) {
     try { sb.rpc('record_click', { p_profile: d.id, p_url: a.href, p_anon: anonKey() }).then(() => {}, () => {}); } catch (e) { /* ignore */ }
   }));
   const rb = $('#reportBtn'); if (rb) rb.addEventListener('click', () => reportModal(d));
+  const db = $('#dmBtn'); if (db && sb) sb.auth.getSession().then(({ data: { session } }) => { if (!session) return; sb.from('profiles').select('username').eq('id', session.user.id).maybeSingle().then(({ data: me }) => { if (!me || String(me.username).toLowerCase() === String(d.username).toLowerCase()) return; db.hidden = false; db.onclick = () => { const { o, close } = zLayer(`<div class="zbox"><div class="zh"><h2>Message @${esc(d.username)}</h2><button class="zx" type="button" data-close aria-label="Close">×</button></div><textarea id="dmC" maxlength="500" rows="4" placeholder="Say hi. Keep it friendly." style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit;resize:vertical"></textarea><button class="btn primary" type="button" id="dmCS">Send</button></div>`, 'Message'); o.querySelector('#dmCS').onclick = async () => { const t = o.querySelector('#dmC').value.trim(); if (!t) return; try { const tid = await dmSend(d.username, t); close(); toast('Sent.'); redirect('/messages?t=' + tid); } catch (e) { toast(e.message); } }; }; }); });
   const statsEl = $('#stats'); let liked = false, likes = 0, views = 0;
   const draw = () => { statsEl.innerHTML = `<span class="pill">${eye} ${zp(views, 3)} views</span><button class="pill${liked ? ' on' : ''}" id="likeBtn" type="button" aria-pressed="${liked}">${heart(liked)} <span>${zp(likes, 2)}</span></button>`; };
   const s0 = await getStats(d.username);
