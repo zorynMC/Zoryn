@@ -887,7 +887,7 @@ async function leaderboardView() {
   load();
 }
 function dmTime(t) { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('en', { day: 'numeric', month: 'short' }); }
-function dmErr(m) { m = String(m || ''); if (m.includes('finish your page')) return 'Finish your page first (photo, bio, one link).'; if (m.includes('not finished')) return 'That page is not finished yet.'; if (m.includes('blocked')) return 'You cannot message this person.'; if (m.includes('too fast')) return 'Slow down a little, then try again.'; if (m.includes('no such page')) return 'No page with that name.'; if (m.includes('yourself')) return 'You cannot message yourself.'; return 'Could not send. Try again.'; }
+function dmErr(m) { m = String(m || ''); if (m.includes('finish your page')) return 'Finish your page first (photo, bio, one link).'; if (m.includes('not finished')) return 'That page is not finished yet.'; if (m.includes('blocked')) return 'You cannot message this person.'; if (m.includes('too fast')) return 'Slow down a little, then try again.'; if (m.includes('no such page')) return 'No page with that name.'; if (m.includes('yourself')) return 'You cannot message yourself.'; return 'Could not send: ' + m.slice(0, 140); }
 async function dmSend(who, body) { const { data, error } = await sb.rpc('dm_send', { p_username: who, p_body: body }); if (error) throw new Error(dmErr(error.message)); return data; }
 async function dmOpen(box, tid, who) {
   const { data, error } = await sb.rpc('dm_messages', { p_thread: tid });
@@ -1186,6 +1186,7 @@ function dailyNotifPrompt() {
   } catch (e) { /* ignore */ }
 }
 setTimeout(dailyNotifPrompt, 4000);
+setTimeout(async () => { try { const e = document.getElementById('dmHome'); if (!e || !sb) return; const { data: { session } } = await sb.auth.getSession(); if (session) e.hidden = false; } catch (x) { /* ignore */ } }, 1500);
 function drawShareCard(prof, st, taps, top, img) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const g = c.getContext('2d');
@@ -1455,6 +1456,7 @@ function landingView() {
     <header class="top">
       <a class="domain" href="/" data-link>zoryn.fun</a>
       <nav class="tnav"><a href="/discover" data-link>Discover</a><a href="/leaderboard" data-link>Leaderboard</a><a href="/guides">Guides</a><a href="/pricing">Pricing</a><a href="/help">Help</a></nav>
+      <a class="btn ghost small" id="dmHome" href="/messages" data-link hidden>Messages</a>
       <a class="btn ghost small" id="navBtn" href="/login?mode=login" data-link>Log in</a>
       ${GEAR_BTN}
     </header>
@@ -1719,7 +1721,7 @@ async function profileView(name) {
     try { sb.rpc('record_click', { p_profile: d.id, p_url: a.href, p_anon: anonKey() }).then(() => {}, () => {}); } catch (e) { /* ignore */ }
   }));
   const rb = $('#reportBtn'); if (rb) rb.addEventListener('click', () => reportModal(d));
-  const db = $('#dmBtn'); if (db && sb) sb.auth.getSession().then(({ data: { session } }) => { if (!session) return; sb.from('profiles').select('username').eq('id', session.user.id).maybeSingle().then(({ data: me }) => { if (!me || String(me.username).toLowerCase() === String(d.username).toLowerCase()) return; db.hidden = false; db.onclick = () => { const { o, close } = zLayer(`<div class="zbox"><div class="zh"><h2>Message @${esc(d.username)}</h2><button class="zx" type="button" data-close aria-label="Close">×</button></div><textarea id="dmC" maxlength="500" rows="4" placeholder="Say hi. Keep it friendly." style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit;resize:vertical"></textarea><button class="btn primary" type="button" id="dmCS">Send</button></div>`, 'Message'); o.querySelector('#dmCS').onclick = async () => { const t = o.querySelector('#dmC').value.trim(); if (!t) return; try { const tid = await dmSend(d.username, t); close(); toast('Sent.'); redirect('/messages?t=' + tid); } catch (e) { toast(e.message); } }; }; }); });
+  const db = $('#dmBtn'); if (db && sb) sb.auth.getSession().then(({ data: { session } }) => { if (!session) return; sb.from('profiles').select('username').eq('id', session.user.id).maybeSingle().then(({ data: me }) => { if (!me || String(me.username).toLowerCase() === String(d.username).toLowerCase()) return; db.hidden = false; const sh0 = $('#share'); if (sh0) { const tb = document.createElement('button'); tb.className = 'btn primary small'; tb.type = 'button'; tb.textContent = 'Message'; tb.onclick = () => db.click(); sh0.before(tb); } db.onclick = () => { const { o, close } = zLayer(`<div class="zbox"><div class="zh"><h2>Message @${esc(d.username)}</h2><button class="zx" type="button" data-close aria-label="Close">×</button></div><textarea id="dmC" maxlength="500" rows="4" placeholder="Say hi. Keep it friendly." style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit;resize:vertical"></textarea><button class="btn primary" type="button" id="dmCS">Send</button></div>`, 'Message'); o.querySelector('#dmCS').onclick = async () => { const t = o.querySelector('#dmC').value.trim(); if (!t) return; try { const tid = await dmSend(d.username, t); close(); toast('Sent.'); redirect('/messages?t=' + tid); } catch (e) { toast(e.message); } }; }; }); });
   const statsEl = $('#stats'); let liked = false, likes = 0, views = 0;
   const draw = () => { statsEl.innerHTML = `<span class="pill">${eye} ${zp(views, 3)} views</span><button class="pill${liked ? ' on' : ''}" id="likeBtn" type="button" aria-pressed="${liked}">${heart(liked)} <span>${zp(likes, 2)}</span></button>`; };
   const s0 = await getStats(d.username);
