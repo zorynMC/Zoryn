@@ -461,6 +461,7 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
 .rtag{padding:2px 7px;border:1px solid var(--line);border-radius:5px;font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--danger)}
 .rbt{display:flex;gap:8px;flex-wrap:wrap}
 .rdx{font-family:var(--mono)}
+.zlink{margin-top:0}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3920891396182729" crossorigin="anonymous"></script>
 </head>
@@ -916,7 +917,12 @@ async function adminCodes() {
   const load = async () => {
     const { data, error } = await sb.rpc('admin_list_codes');
     if (error) { $('#cL').textContent = 'Could not load. Run the latest SQL.'; return; }
-    $('#cL').innerHTML = data && data.length ? data.map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="font-family:var(--mono)">${esc(r.code)}</b> · Plus ${names[r.plan] || esc(r.plan)}<br><small class="help">${r.redeemed_by ? 'Used by @' + esc(r.redeemed_by) : 'Not used yet'}</small></div>`).join('') : 'No codes yet.';
+    $('#cL').innerHTML = data && data.length ? data.map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="font-family:var(--mono)">${esc(r.code)}</b> · Plus ${names[r.plan] || esc(r.plan)}${r.disabled ? ' · <span style="color:var(--danger)">off</span>' : ''}<br><small class="help">${r.redeemed_by ? 'Used by @' + esc(r.redeemed_by) : 'Not used yet'}</small><div class="rbt" style="margin-top:8px">${r.redeemed_by ? `<button class="btn ghost small" type="button" data-revoke="${esc(r.code)}">Remove Plus from @${esc(r.redeemed_by)}</button>` : `<button class="btn ghost small" type="button" data-off="${esc(r.code)}" data-on="${r.disabled ? 1 : 0}">${r.disabled ? 'Turn back on' : 'Disable'}</button>`}</div></div>`).join('') : 'No codes yet.';
+    $('#cL').onclick = async e => {
+      const o = e.target.closest('[data-off]'), v = e.target.closest('[data-revoke]');
+      if (o) { const { error } = await sb.rpc('admin_set_code_active', { p_code: o.dataset.off, p_on: o.dataset.on !== '1' }); if (error) return toast('Could not change it.'); load(); }
+      if (v) { if (!confirm('Remove Plus from this account? This takes the days from this code back off.')) return; const { error } = await sb.rpc('admin_revoke_code', { p_code: v.dataset.revoke }); if (error) return toast('Could not remove it.'); toast('Plus removed.'); load(); }
+    };
   };
   $('#cMake').onclick = async () => {
     const { data, error } = await sb.rpc('admin_make_code', { p_plan: $('#cPlan').value });
@@ -1070,8 +1076,10 @@ function comingSoon() {
   zLayer('<div class="zbox cs"><div class="csi" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h2>Coming soon...</h2><p>This is not open yet. It will show up here when it is ready.</p><button class="btn primary" type="button" data-close>Got it</button></div>', 'Coming soon');
 }
 const notifOn = async () => { try { if (!pushOk() || Notification.permission !== 'granted') return false; return !!(await (await swReady()).pushManager.getSubscription()); } catch (e) { return false; } };
+let settingsBusy = false;
 async function openSettings() {
-  if (document.querySelector('.zov')) return;
+  if (settingsBusy || document.querySelector('.zov')) return;
+  settingsBusy = true; setTimeout(() => settingsBusy = false, 1500);
   const onEdit = location.pathname === '/edit';
   let signedIn = false, hasProf = false, disc = false;
   if (sb) { try {
@@ -1088,6 +1096,7 @@ async function openSettings() {
     <button class="zlink" type="button" data-invite><b>Invite friends</b><small>Get Zents and decorations for every friend</small></button>
     <a class="zlink" href="/leaderboard" data-link data-close><b>Leaderboard</b><small>Top pages by likes, views and link taps</small></a>
     <a class="zlink" href="/shop" data-link data-close><b>Zents Shop</b><small>Spend Zents on looks for your page</small></a>
+    <a class="zlink" href="/shop" data-link data-close><b>Have a Plus code?</b><small>Type it in the Shop to turn Plus on</small></a>
   </div>`, 'Settings');
   o.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => {
     try { localStorage.setItem('zsite', b.dataset.st); } catch (e) { /* ignore */ }
@@ -1105,6 +1114,8 @@ async function openSettings() {
     toast(want ? 'You are on Discover.' : 'Removed from Discover.');
   });
 }
+let lastLinkTap = { href: '', t: 0 };
+document.addEventListener('click', e => { const l = e.target.closest('a[data-link]'); if (l) { const now = Date.now(); if (l.getAttribute('href') === lastLinkTap.href && now - lastLinkTap.t < 700) { e.preventDefault(); e.stopImmediatePropagation(); return; } lastLinkTap = { href: l.getAttribute('href'), t: now }; } }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-settings]')) openSettings(); const iv = e.target.closest('[data-invite]'); if (iv) { e.preventDefault(); openInvite(); } });
 function dailyNotifPrompt() {
   try {
