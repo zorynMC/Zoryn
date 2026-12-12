@@ -471,6 +471,11 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
 .dmm{max-width:78%;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);justify-self:start}
 .dmm.me{justify-self:end;background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .dmm p{margin:0;overflow-wrap:anywhere}.dmm small{font-family:var(--mono);font-size:11px;opacity:.8}
+.p-now{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:15px}
+.p-now small{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.nowdot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(143,217,160,.2);flex:none}
+.tipbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.tipbox small{font-family:var(--mono);font-size:12px;color:var(--muted)}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3920891396182729" crossorigin="anonymous"></script>
 </head>
@@ -1290,6 +1295,7 @@ async function openInvite() {
     <p class="help invP" style="margin:0"></p><div class="invbar invB" hidden><i></i></div></div>`, 'Invite friends');
   inviteWire(o, url);
 }
+function nowAgo(t) { if (!t) return ''; const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 60000)); if (m < 60) return 'updated ' + m + 'm ago'; const h = Math.round(m / 60); if (h < 24) return 'updated ' + h + 'h ago'; return 'updated ' + Math.round(h / 24) + 'd ago'; }
 function tryRef() {
   try {
     const r = localStorage.getItem('zref'); if (!r || !sb) return;
@@ -1708,6 +1714,8 @@ async function profileView(name) {
     </header>
     ${badgeRow(badges, false, 'pg')}
     ${d.bio ? `<p class="p-bio">${esc(d.bio)}</p>` : ''}
+    ${d.now_text ? `<p class="p-now"><span class="nowdot" aria-hidden="true"></span><span>${esc(d.now_text)}</span><small>${nowAgo(d.now_at)}</small></p>` : ''}
+    ${d.tip_upi ? `<div class="tipbox"><a class="btn primary small" href="upi://pay?pa=${encodeURIComponent(d.tip_upi)}&pn=${encodeURIComponent(title)}&cu=INR">Support me</a><small>UPI: <b>${esc(d.tip_upi)}</b></small></div>` : ''}
     <div class="stats" id="stats"></div>
     ${items.length ? `<ul class="linklist" aria-label="Links">
       ${items.map(i => `<li><a class="lk" href="${esc(i.u)}" ${i.u.startsWith('mailto:') ? '' : 'target="_blank"'} rel="noopener noreferrer nofollow ugc">${lkIcon(i)}<span class="lk-tx"><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span><span class="lk-go">${I.go}</span></a></li>`).join('')}
@@ -1800,6 +1808,8 @@ async function editView() {
         <h2 class="h2">About you</h2>
         <div class="field"><label class="lab" for="display_name">Display name</label><input id="display_name" maxlength="50" autocomplete="off" value="${esc(prof ? prof.display_name : '')}"></div>
         <div class="field"><label class="lab" for="bio">Bio</label><textarea id="bio" maxlength="500" placeholder="Who you are and what you make.">${esc(prof ? prof.bio : '')}</textarea><p class="help count" id="bioCount"></p></div>
+        <div class="field"><label class="lab" for="nowT">Now (shows under your bio, changes anytime)</label><input id="nowT" maxlength="80" placeholder="e.g. shipping a new theme this week" value="${esc(prof && prof.now_text ? prof.now_text : '')}"></div>
+        <div class="field"><label class="lab" for="upiT">UPI ID for tips (optional)</label><input id="upiT" maxlength="60" autocomplete="off" placeholder="name@bank" value="${esc(prof && prof.tip_upi ? prof.tip_upi : '')}"><p class="help">Visitors see a Support me button that opens their UPI app with this ID.</p></div>
         <div class="field">
           <span class="lab">Photo</span>
           <div class="photo">
@@ -1956,7 +1966,10 @@ async function editView() {
       display_name: $('#display_name').value.trim().slice(0, 50),
       bio: $('#bio').value.trim().slice(0, 500),
       avatar_url: st.avatar_url || '',
-      theme: st.theme, custom: st.custom, links
+      theme: st.theme, custom: st.custom, links,
+      now_text: (($('#nowT') || {}).value || '').trim().slice(0, 80) || null,
+      now_at: ((($('#nowT') || {}).value || '').trim().slice(0, 80)) === ((prof && prof.now_text) || '') ? ((prof && prof.now_at) || null) : new Date().toISOString(),
+      tip_upi: (($('#upiT') || {}).value || '').trim() || null
     };
     const btn = $('#save'); btn.disabled = true; status('Saving…', 'dirty');
     const { error: saveErr } = await sb.from('profiles').upsert(row, { onConflict: 'id' });
