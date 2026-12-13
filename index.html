@@ -536,7 +536,7 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
         <div class="pc"><small>Plus · 30 days</small><b>₹69</b><ul><li>Custom colours and fonts</li><li>See who viewed and liked</li></ul></div>
         <div class="pc pop"><small>Plus · 1 year · best value</small><b>₹399</b><ul><li>Everything in Plus</li><li>About ₹33 a month</li></ul></div>
         <div class="pc"><small>Plus · lifetime</small><b>₹999</b><ul><li>Everything in Plus</li><li>Pay once, keep it</li></ul></div>
-      </div><p class="help" style="text-align:center;margin-top:14px">Coming soon...</p></section>
+      </div><p class="help" style="text-align:center;margin-top:14px">Buy Plus with a one-time UPI payment, then redeem your code in the Shop.</p></section>
     <section class="sec rv"><h2 class="sec-h">Questions</h2>
       <details class="qa"><summary>Is Zoryn free?</summary><p>Yes. Your page, 19 themes, likes, views and a QR code are free. Plus adds custom colours and fonts and the names of who viewed and liked you.</p></details>
       <details class="qa"><summary>What do I put in my bio?</summary><p>One address: zoryn.fun/yourname. Everything else lives behind it.</p></details>
@@ -1519,7 +1519,7 @@ function landingView() {
         <div class="pc"><small>Plus · 30 days</small><b>₹69</b><ul><li>Custom colours and fonts</li><li>See who viewed and liked</li></ul></div>
         <div class="pc pop"><small>Plus · 1 year · best value</small><b>₹399</b><ul><li>Everything in Plus</li><li>About ₹33 a month</li></ul></div>
         <div class="pc"><small>Plus · lifetime</small><b>₹999</b><ul><li>Everything in Plus</li><li>Pay once, keep it</li></ul></div>
-      </div><p class="help" style="text-align:center;margin-top:14px">Coming soon...</p></section>
+      </div><p class="help" style="text-align:center;margin-top:14px">Buy Plus with a one-time UPI payment, then redeem your code in the Shop.</p></section>
     <section class="sec rv"><h2 class="sec-h">Questions</h2>
       <details class="qa"><summary>Is Zoryn free?</summary><p>Yes. Your page, 19 themes, likes, views and a QR code are free. Plus adds custom colours and fonts and the names of who viewed and liked you.</p></details>
       <details class="qa"><summary>What do I put in my bio?</summary><p>One address: zoryn.fun/yourname. Everything else lives behind it.</p></details>
@@ -2034,7 +2034,7 @@ async function editView() {
       }
       const likers = a ? `<div class="who"><p><b>Likers</b> (unlocked for 30 minutes)</p><p>${names(a.likers)}</p></div>` : '';
       ins.innerHTML = head + clicksHtml + likers + `<div class="lock"><p><b>${a ? 'Want to see viewers too?' : 'See who viewed and liked your page'}</b> <span class="crown">PLUS</span></p>
-        <p class="help">Plus also unlocks custom colours and fonts. One-time payment, no auto-renew. Coming soon...</p></div>
+        <p class="help">Plus also unlocks custom colours and fonts. One-time payment, no auto-renew. Buy by UPI and redeem your code in the Shop.</p></div>
         <div class="livebtns" style="flex-wrap:wrap">${PLANS.map(p => `<button class="btn ${p[0] === 'year' ? 'primary' : 'ghost'} small" data-plan="${p[0]}" type="button">${p[1]} · ${p[2]}</button>`).join('')}</div>
         ${a ? '' : '<div class="livebtns"><button class="btn ghost small" id="adBtn" type="button">Watch a 30s ad to see who liked you</button></div>'}`;
     };
