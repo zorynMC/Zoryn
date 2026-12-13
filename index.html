@@ -1686,7 +1686,7 @@ async function resetView() {
 async function profileView(name) {
   if (!sb) return unavailableView();
   setTheme('zoryn'); show(skeletonHtml());
-  const COLS = 'id,username,display_name,bio,avatar_url,theme,links';
+  const COLS = 'id,username,display_name,bio,avatar_url,theme,links,tip_upi';
   const q = c => sb.from('profiles').select(c).eq('username', name).maybeSingle();
   let { data: d, error } = await q(COLS + ',custom,is_verified');
   if (error) ({ data: d, error } = await q(COLS + ',custom'));
