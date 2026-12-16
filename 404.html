@@ -487,6 +487,7 @@ button.zlink{width:100%;text-align:left;font:inherit;color:inherit;background:tr
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="/config.js"></script>
+<script src="/ads.js"></script>
 <script>
 (() => {
 'use strict';
@@ -520,7 +521,7 @@ const THEMES = [
   { id: 'lemon', name: 'Lemon' }
 ];
 const THEME_IDS = THEMES.map(t => t.id).concat('custom', 'zoryn', 'zlight', 'zslate');
-const RESERVED = new Set(['login','signup','edit','reset','admin','shop','notification','notifications','api','app','about','help','support','settings','dashboard','privacy','terms','refund','pricing','guides','discover','leaderboard','messages','zoryn','www','mail','static','assets','index','home','explore','contact','blog','status','root','null','undefined']);
+const RESERVED = new Set(['login','signup','edit','reset','admin','shop','notification','notifications','api','app','about','help','support','settings','dashboard','privacy','terms','refund','pricing','advertise','ads','advertisement','guides','discover','leaderboard','messages','zoryn','www','mail','static','assets','index','home','explore','contact','blog','status','root','null','undefined']);
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const MAX_LINKS = 20;
 const NAME_HINT = '3 to 20 letters, numbers or underscores.';
@@ -774,7 +775,7 @@ function legalView(kind) {
   const L = LEGAL[kind]; setTheme('zoryn'); document.title = L.title + ' | Zoryn';
   show(`<main class="wrap narrow"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a></header>
     <h1 class="h1">${L.title}</h1><div class="legal">${L.body()}</div>
-    <p class="foot"><a href="/discover" data-link>Discover</a> · <a href="/leaderboard" data-link>Leaderboard</a> · <a href="/about">About</a> · <a href="/guides">Guides</a> · <a href="/help">Help</a> · <a href="/pricing">Pricing</a><br><a href="/terms" data-link>Terms</a> · <a href="/privacy" data-link>Privacy</a> · <a href="/refund" data-link>Refunds</a> · <a href="/contact" data-link>Contact</a></p></main>`);
+    <p class="foot"><a href="/discover" data-link>Discover</a> · <a href="/leaderboard" data-link>Leaderboard</a> · <a href="/about">About</a> · <a href="/guides">Guides</a> · <a href="/help">Help</a> · <a href="/pricing">Pricing</a> · <a href="/advertise">Advertise</a><br><a href="/terms" data-link>Terms</a> · <a href="/privacy" data-link>Privacy</a> · <a href="/refund" data-link>Refunds</a> · <a href="/contact" data-link>Contact</a></p></main>`);
 }
 const adModal = () => new Promise(res => {
   const o = document.createElement('div'); o.className = 'modal'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Advertisement');
@@ -980,6 +981,93 @@ async function adminDecor() {
   $('#dL').addEventListener('click', e => { const b = e.target.closest('[data-rmi]'); if (b) send(b.dataset.u, b.dataset.rmi, false); });
   load();
 }
+async function adminAds() {
+  const A = window.ZorynAds, anchor = document.querySelector('main.wrap p.sub'); if (!A || !anchor) return;
+  anchor.insertAdjacentHTML('afterend', `<h2 class="h2" style="margin-top:34px">Advertisements</h2>
+    <p class="sub">Paste a YouTube or Instagram link. The thumbnail and title fill in on their own. Ads show on the home page and on <a href="/advertise" style="color:inherit">/advertise</a>.</p>
+    <form id="adF" autocomplete="off" style="display:grid;gap:12px;margin-top:14px">
+      <div class="field"><label class="help" for="adU">Link (video, channel, reel or profile)</label><input id="adU" inputmode="url" placeholder="https://youtube.com/watch?v=… or instagram.com/reel/…" autocapitalize="none" spellcheck="false"></div>
+      <div id="adPv"></div>
+      <div class="field"><label class="help" for="adT">Title (filled in for you, change it if you like)</label><input id="adT" maxlength="120"></div>
+      <div class="field"><label class="help" for="adB">Advertiser name (optional)</label><input id="adB" maxlength="60" placeholder="Shown as “by …”"></div>
+      <div class="field"><label class="help" for="adD">Run for</label><select id="adD"><option value="0">Until I remove it</option><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></div>
+      <div class="field"><label class="help" for="adI">Own thumbnail (optional)</label><input id="adI" type="file" accept="image/*"><span class="help">Instagram reels have no public thumbnail, so upload a screenshot of the reel for the best look.</span></div>
+      <button class="btn" type="submit" id="adGo">Add advertisement</button></form>
+    <h2 class="h2" style="margin-top:28px;font-size:18px">All advertisements</h2><div id="adL" class="help">Loading…</div>`);
+  let tok = 0, tTouched = false, bTouched = false, tmr;
+  $('#adT').addEventListener('input', () => { tTouched = true; });
+  $('#adB').addEventListener('input', () => { bTouched = true; });
+  const preview = async () => {
+    const my = ++tok, raw = $('#adU').value.trim(), box = $('#adPv');
+    if (!raw) { box.innerHTML = ''; return; }
+    const p = A.parse(raw);
+    if (!p) { box.innerHTML = '<p class="help">That is not a YouTube or Instagram link I recognise.</p>'; return; }
+    const show1 = () => { box.innerHTML = `<p class="help" style="margin-bottom:8px">Found a ${A.KINDS[p.kind].label.toLowerCase()}. This is how it will look:</p><div class="zads" style="grid-template-columns:minmax(0,260px);margin:0">${A.cardHtml({ url: p.url, title: $('#adT').value, by_name: $('#adB').value }, { preview: true })}</div>`; };
+    if (!tTouched) $('#adT').value = A.defaultTitle(p);
+    show1();
+    const info = await A.lookup(p);
+    if (my !== tok) return;
+    if (info.title && !tTouched) $('#adT').value = info.title;
+    if (info.author && !bTouched) $('#adB').value = info.author;
+    show1();
+  };
+  $('#adU').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(preview, 350); });
+  const upThumb = async f => {
+    try {
+      const bmp = await createImageBitmap(f), w = Math.min(800, bmp.width), h = Math.round(bmp.height * w / bmp.width);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+      const { data: { session } } = await sb.auth.getSession();
+      const path = `${session.user.id}/ad-${Date.now()}.jpg`;
+      const { error } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (error) throw error;
+      return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    } catch (e) { throw new Error('img'); }
+  };
+  const load = async () => {
+    const { data, error } = await sb.rpc('admin_list_ads');
+    if (error) { $('#adL').textContent = 'Could not load the list. Run the latest schema.sql.'; return; }
+    const now = Date.now();
+    $('#adL').innerHTML = data && data.length ? data.map(r => {
+      const end = r.ends_at ? new Date(r.ends_at).getTime() : null, expired = end !== null && end <= now;
+      const left = end === null ? 'no end date' : expired ? 'ended' : Math.ceil((end - now) / 864e5) + ' days left';
+      const status = !r.active ? 'paused' : expired ? 'ended' : 'live';
+      const t = A.thumbFor(r), k = A.KINDS[r.kind];
+      return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);${status === 'live' ? '' : 'opacity:.6'}">
+        <div style="width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:rgba(127,127,127,.25);flex:none;display:grid;place-items:center">${t.src ? `<img class="zad-img" src="${esc(t.src)}" alt="" referrerpolicy="no-referrer" style="width:${t.round ? '50%' : '100%'};height:${t.round ? 'auto' : '100%'};aspect-ratio:${t.round ? '1' : 'auto'};border-radius:${t.round ? '50%' : '0'};object-fit:cover">` : ''}</div>
+        <div style="flex:1;min-width:150px"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--fg);font-weight:700;word-break:break-word">${esc(r.title || r.url)}</a>
+          <div class="help">${esc(k ? k.label : r.kind)}${r.by_name ? ' · ' + esc(r.by_name) : ''}<br><b>${status}</b> · ${left} · ${Number(r.clicks) || 0} taps</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" type="button" data-act="pin" data-id="${r.id}">Move to top</button><button class="btn ghost small" type="button" data-act="tog" data-id="${r.id}" data-on="${r.active ? '0' : '1'}">${r.active ? 'Pause' : 'Resume'}</button><button class="btn ghost small" type="button" data-act="del" data-id="${r.id}">Delete</button></div></div>`;
+    }).join('') : 'No advertisements yet. Add the first one above.';
+  };
+  $('#adL').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = Number(b.dataset.id), act = b.dataset.act;
+    if (act === 'del' && !confirm('Delete this advertisement for good?')) return;
+    const { error } = act === 'pin' ? await sb.rpc('admin_bump_ad', { p_id: id })
+      : act === 'tog' ? await sb.rpc('admin_set_ad_active', { p_id: id, p_on: b.dataset.on === '1' })
+      : await sb.rpc('admin_delete_ad', { p_id: id });
+    if (error) return toast('Could not update. Run the latest schema.sql.');
+    toast(act === 'pin' ? 'Moved to the top.' : act === 'del' ? 'Deleted.' : b.dataset.on === '1' ? 'Live again.' : 'Paused.');
+    load();
+  });
+  $('#adF').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p = A.parse($('#adU').value);
+    if (!p) return toast('Paste a YouTube or Instagram link.');
+    const btn = $('#adGo'); btn.disabled = true; btn.textContent = 'Adding…';
+    try {
+      const f = $('#adI').files[0];
+      const thumb = f ? await upThumb(f) : '';
+      const { error } = await sb.rpc('admin_save_ad', { p_kind: p.kind, p_url: p.url, p_title: $('#adT').value.trim() || A.defaultTitle(p), p_by: $('#adB').value.trim(), p_thumb: thumb, p_days: Number($('#adD').value) });
+      if (error) throw error;
+      toast('Advertisement added. It is live now.');
+      $('#adF').reset(); $('#adD').value = '30'; $('#adPv').innerHTML = ''; tTouched = bTouched = false; load();
+    } catch (err) { toast(err && err.message === 'img' ? 'Could not use that image. Try a JPG or PNG.' : 'Could not add it. Run the latest schema.sql.'); }
+    btn.disabled = false; btn.textContent = 'Add advertisement';
+  });
+  load();
+}
 async function adminView() {
   setTheme('zoryn'); document.title = 'Admin | Zoryn';
   if (!sb) return notFoundView();
@@ -990,7 +1078,7 @@ async function adminView() {
   let pick = 'verified';
   const pill = (k, attr) => { const b = BADGES[k]; return `<button type="button" class="bdg" ${attr} style="--bc:${b.c};--bg:${b.g}">${badgeIcon(k, 14)}<span>${b.n}</span></button>`; };
   show(`<main class="wrap narrow"><header class="top"><a class="domain" href="/" data-link>zoryn.fun</a><a class="btn ghost small" href="/edit" data-link>My page</a></header>
-    <h1 class="h1">Admin</h1><p class="sub">Give or remove badges. Only you can open this page.</p>
+    <h1 class="h1">Admin</h1><p class="sub">Advertisements, badges, reports and codes. Only you can open this page.</p>
     <form class="search" id="aF" autocomplete="off" style="margin-top:18px"><span>zoryn.fun/</span><input id="aU" placeholder="username" maxlength="20" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button class="btn" type="submit">Give</button></form>
     <p class="help" style="margin:14px 0 4px">Pick a badge:</p>
     <div class="bdgs" id="aP">${BADGE_ORDER.map(k => pill(k, `data-pick="${k}"`)).join('')}</div>
@@ -1021,6 +1109,7 @@ async function adminView() {
   adminCodes();
   adminDM();
   adminDecor();
+  adminAds();
 }
 const rewardAd = () => new Promise(res => {
   const o = document.createElement('div'); o.className = 'modal'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Advertisement');
@@ -1404,7 +1493,7 @@ function landingView() {
   <main class="wrap">
     <header class="top">
       <a class="domain" href="/" data-link>zoryn.fun</a>
-      <nav class="tnav"><a href="/discover" data-link>Discover</a><a href="/leaderboard" data-link>Leaderboard</a><a href="/guides">Guides</a><a href="/pricing">Pricing</a><a href="/help">Help</a></nav>
+      <nav class="tnav"><a href="/discover" data-link>Discover</a><a href="/leaderboard" data-link>Leaderboard</a><a href="/guides">Guides</a><a href="/pricing">Pricing</a><a href="/advertise">Advertise</a><a href="/help">Help</a></nav>
       <a class="btn ghost small" id="dmHome" href="/messages" data-link hidden>Messages</a>
       <a class="btn ghost small" id="navBtn" href="/login?mode=login" data-link>Log in</a>
       ${GEAR_BTN}
@@ -1439,6 +1528,7 @@ function landingView() {
         </div>
       </div>
     </section>
+    <section class="sec rv" id="adsSec"><h2 class="sec-h">Featured on Zoryn</h2><p class="sec-p">Videos, channels and reels from creators who back Zoryn. Want yours here? <a href="/advertise">Advertise on Zoryn</a>.</p><div id="adsSlot" class="zads"></div></section>
     <section class="sec rv"><h2 class="sec-h">What you get</h2>
       <div class="feat">
         <div class="fc"><b>01</b><h3>One address</h3><p>zoryn.fun/you goes in your bio, your resume, your email signature.</p></div>
@@ -1463,9 +1553,10 @@ function landingView() {
       <details class="qa"><summary>How much is Plus?</summary><p>₹69 for 30 days, ₹399 for a year or ₹999 for life. One-time, no auto-renew.</p></details>
       <p><a href="/help">More answers in the Help center</a></p></section>
     <section class="sec rv cta"><h2 class="sec-h">Pick your name while it is still free</h2><a class="btn" href="/" id="ctaTop">Claim it now</a></section>
-    <p class="foot">© 2026 Zoryn · by Sharik, founder<br><a href="/discover" data-link>Discover</a> · <a href="/leaderboard" data-link>Leaderboard</a> · <a href="/about">About</a> · <a href="/guides">Guides</a> · <a href="/help">Help</a> · <a href="/pricing">Pricing</a><br><a href="/terms" data-link>Terms</a> · <a href="/privacy" data-link>Privacy</a> · <a href="/refund" data-link>Refunds</a> · <a href="/contact" data-link>Contact</a></p>
+    <p class="foot">© 2026 Zoryn · by Sharik, founder<br><a href="/discover" data-link>Discover</a> · <a href="/leaderboard" data-link>Leaderboard</a> · <a href="/about">About</a> · <a href="/guides">Guides</a> · <a href="/help">Help</a> · <a href="/pricing">Pricing</a> · <a href="/advertise">Advertise</a><br><a href="/terms" data-link>Terms</a> · <a href="/privacy" data-link>Privacy</a> · <a href="/refund" data-link>Refunds</a> · <a href="/contact" data-link>Contact</a></p>
   </main>`);
 
+  if (window.ZorynAds) ZorynAds.mount($('#adsSlot'), { max: 8 });
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .12 }) : null;
   app.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
   $('#ctaTop').addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { const i = $('#claimName'); if (i) i.focus(); }, 500); });
