@@ -114,7 +114,7 @@
     if (cache && Date.now() - cache.t < 60000) return cache.d;
     if (!CFG.SUPABASE_URL) return [];
     try {
-      const r = await fetch(CFG.SUPABASE_URL + '/rest/v1/ads?select=id,kind,url,title,by_name,thumb_url&order=sort.desc,id.desc&limit=24', { headers: { apikey: CFG.SUPABASE_ANON_KEY } });
+      const r = await fetch(CFG.SUPABASE_URL + '/rest/v1/ads?select=id,kind,url,title,by_name,thumb_url&order=sort.desc,id.desc&limit=60', { headers: { apikey: CFG.SUPABASE_ANON_KEY } });
       if (!r.ok) throw 0;
       const d = await r.json();
       cache = { t: Date.now(), d: Array.isArray(d) ? d : [] };
