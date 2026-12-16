@@ -94,6 +94,8 @@
     document.head.appendChild(s);
   }
 
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
+
   /* One ad card. `ad` = { id, kind, url, title, by_name, thumb_url } */
   function cardHtml(ad, opts) {
     css();
@@ -104,7 +106,7 @@
     const img = t.src ? `<img class="zad-img" src="${esc(t.src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
     return `<a class="zad ${k.short === 'YouTube' ? 'zad-yt' : 'zad-ig'}" href="${esc(p.url)}" target="_blank" rel="noopener sponsored nofollow"${ad.id && !(opts && opts.preview) ? ` data-ad="${esc(ad.id)}"` : ''}>
       <div class="zad-m${t.round ? ' round' : ''}">${img}<span class="zad-ph">${GLYPH[k.short]}</span><span class="zad-b">${k.short}</span>${vid ? '<span class="zad-p"></span>' : ''}</div>
-      <div class="zad-t"><b>${esc(title)}</b><small>${esc(ad.by_name ? 'by ' + ad.by_name + ' · ' : '')}Sponsored</small><i>${k.verb} →</i></div></a>`;
+      <div class="zad-t"><b>${esc(title)}</b><small>${esc(ad.by_name ? 'by ' + ad.by_name + ' · ' : '')}${Number(ad.views) > 0 ? fmt(Number(ad.views)) + (Number(ad.views) === 1 ? ' view · ' : ' views · ') : ''}${Number(ad.clicks) > 0 ? fmt(Number(ad.clicks)) + (Number(ad.clicks) === 1 ? ' tap · ' : ' taps · ') : ''}Sponsored</small><i>${k.verb} →</i></div></a>`;
   }
 
   const emptyCard = () => `<a class="zad zad-empty" href="/advertise"><b>Your video could be here</b><span>YouTube videos and channels, Instagram reels and profiles.</span><i>Advertise on Zoryn →</i></a>`;
@@ -114,7 +116,7 @@
     if (cache && Date.now() - cache.t < 60000) return cache.d;
     if (!CFG.SUPABASE_URL) return [];
     try {
-      const r = await fetch(CFG.SUPABASE_URL + '/rest/v1/ads?select=id,kind,url,title,by_name,thumb_url&order=sort.desc,id.desc&limit=60', { headers: { apikey: CFG.SUPABASE_ANON_KEY } });
+      const r = await fetch(CFG.SUPABASE_URL + '/rest/v1/ads?select=id,kind,url,title,by_name,thumb_url,views,clicks&order=sort.desc,id.desc&limit=60', { headers: { apikey: CFG.SUPABASE_ANON_KEY } });
       if (!r.ok) throw 0;
       const d = await r.json();
       cache = { t: Date.now(), d: Array.isArray(d) ? d : [] };
@@ -133,13 +135,25 @@
   }
 
   /* Views: counted when an ad is at least half on screen. Once per ad per visitor session. */
+  /* Each browser gets a random visitor id. The database keeps one view and one tap per visitor per ad. */
+  function visitor() {
+    try {
+      let v = localStorage.getItem('zad_vid');
+      if (!v || v.length < 16) {
+        v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        localStorage.setItem('zad_vid', v);
+      }
+      return v;
+    } catch (e) { return null; }
+  }
   const seen = new Set(); let queue = [], vt = null, io = null;
-  try { JSON.parse(sessionStorage.getItem('zad_seen') || '[]').forEach(i => seen.add(i)); } catch (e) {}
+  try { JSON.parse(localStorage.getItem('zad_seen') || '[]').forEach(i => seen.add(i)); } catch (e) {}
   function sendViews() {
     vt = null; const ids = queue.splice(0, 24);
-    if (!ids.length || !CFG.SUPABASE_URL) return;
-    try { sessionStorage.setItem('zad_seen', JSON.stringify([...seen])); } catch (e) {}
-    fetch(CFG.SUPABASE_URL + '/rest/v1/rpc/ad_view', { method: 'POST', keepalive: true, headers: { apikey: CFG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ids: ids }) }).catch(() => {});
+    const v = visitor();
+    if (!ids.length || !CFG.SUPABASE_URL || !v) return;
+    try { localStorage.setItem('zad_seen', JSON.stringify([...seen])); } catch (e) {}
+    fetch(CFG.SUPABASE_URL + '/rest/v1/rpc/ad_view', { method: 'POST', keepalive: true, headers: { apikey: CFG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ids: ids, p_vid: v }) }).catch(() => {});
   }
   function watch(root) {
     if (!('IntersectionObserver' in window)) return;
@@ -156,8 +170,8 @@
 
   function trackClick(e) {
     const a = e.target.closest && e.target.closest('a.zad[data-ad]'); if (!a || !CFG.SUPABASE_URL) return;
-    const id = Number(a.dataset.ad); if (!id) return;
-    fetch(CFG.SUPABASE_URL + '/rest/v1/rpc/ad_click', { method: 'POST', keepalive: true, headers: { apikey: CFG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id }) }).catch(() => {});
+    const id = Number(a.dataset.ad), v = visitor(); if (!id || !v) return;
+    fetch(CFG.SUPABASE_URL + '/rest/v1/rpc/ad_click', { method: 'POST', keepalive: true, headers: { apikey: CFG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id, p_vid: v }) }).catch(() => {});
   }
   document.addEventListener('click', trackClick);
   document.addEventListener('auxclick', e => { if (e.button === 1) trackClick(e); });
