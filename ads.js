@@ -129,7 +129,30 @@
     const max = (o && o.max) || 8;
     const ads = (await fetchActive()).slice(0, max);
     el.innerHTML = ads.map(a => cardHtml(a)).join('') + emptyCard();
+    watch(el);
   }
+
+  /* Views: counted when an ad is at least half on screen. Once per ad per visitor session. */
+  const seen = new Set(); let queue = [], vt = null, io = null;
+  try { JSON.parse(sessionStorage.getItem('zad_seen') || '[]').forEach(i => seen.add(i)); } catch (e) {}
+  function sendViews() {
+    vt = null; const ids = queue.splice(0, 24);
+    if (!ids.length || !CFG.SUPABASE_URL) return;
+    try { sessionStorage.setItem('zad_seen', JSON.stringify([...seen])); } catch (e) {}
+    fetch(CFG.SUPABASE_URL + '/rest/v1/rpc/ad_view', { method: 'POST', keepalive: true, headers: { apikey: CFG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ids: ids }) }).catch(() => {});
+  }
+  function watch(root) {
+    if (!('IntersectionObserver' in window)) return;
+    io = io || new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      const id = Number(en.target.dataset.ad);
+      if (!id || seen.has(id)) return;
+      seen.add(id); queue.push(id); clearTimeout(vt); vt = setTimeout(sendViews, 1200);
+    }), { threshold: 0.5 });
+    root.querySelectorAll('a.zad[data-ad]').forEach(a => io.observe(a));
+  }
+  window.addEventListener('pagehide', () => { if (queue.length) sendViews(); });
 
   function trackClick(e) {
     const a = e.target.closest && e.target.closest('a.zad[data-ad]'); if (!a || !CFG.SUPABASE_URL) return;
